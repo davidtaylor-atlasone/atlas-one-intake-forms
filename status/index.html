@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>Atlas One status</title>
+<!-- 2026-11-28 (outage plan): the page clients and staff see when the portal is down. It lives on GitHub Pages, outside
+     Microsoft, so it still opens if Azure or Microsoft 365 is down. Static words only: no client data, no form, no
+     script that reaches the portal. Hadlee or David point people here; the portal's own pages link to it. -->
+<link rel="icon" href="/assets/atlas-one-mark.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#23304D;--peri:#788DE3;--off:#FAFAF8;--mist:#DBE4ED;--ink:#1c2438}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--off:#151b2b;--ink:#e9eef6;--mist:#2b3550}}
+*{box-sizing:border-box}
+body{margin:0;font-family:'DM Sans',system-ui,-apple-system,sans-serif;background:var(--off);color:var(--ink);
+     -webkit-font-smoothing:antialiased;line-height:1.55}
+.wrap{max-width:680px;margin:0 auto;padding:28px 16px 56px}
+.top{display:flex;align-items:center;gap:12px;margin-bottom:22px}
+.top img{width:40px;height:40px}
+.top b{font-size:18px}
+.hero{background:var(--navy);color:#fff;border-radius:18px;padding:26px 24px}
+.hero h1{margin:0 0 10px;font-size:26px;line-height:1.25}
+.hero p{margin:0;color:#DBE4ED;font-size:15.5px}
+.card{background:#fff;color:var(--navy);border:1px solid #DBE4ED;border-radius:14px;padding:18px 20px;margin-top:14px}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .card{background:#1d2538;color:var(--ink);border-color:var(--mist)}}
+.card h2{margin:0 0 8px;font-size:16px}
+.card p,.card li{font-size:15px;margin:0 0 6px}
+.card ul{margin:0;padding-left:20px}
+a{color:var(--peri);font-weight:600}
+.call{display:inline-block;margin-top:8px;background:var(--peri);color:#fff;text-decoration:none;border-radius:10px;padding:11px 16px}
+.small{font-size:13px;opacity:.75;margin-top:22px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><img src="/assets/atlas-one-mark.svg" alt=""><b>Atlas One</b></div>
+  <div class="hero">
+    <h1>The client portal is taking a short break.</h1>
+    <p>If the portal will not open, a service it runs on may be down for a little while. Your information is safe, and nothing you saved is lost. We are on it.</p>
+  </div>
+  <div class="card">
+    <h2>Need us right now?</h2>
+    <p>Call or text us. Our phones keep working when the portal is down.</p>
+    <a class="call" href="tel:+13802255217">Call 380-225-5217</a>
+  </div>
+  <div class="card">
+    <h2>What still works</h2>
+    <ul>
+      <li>Payroll and your scheduled pay dates are not affected.</li>
+      <li>Invoices and payment links we sent you still work.</li>
+      <li>Calls and texts to 380-225-5217 reach our team.</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h2>When it is back</h2>
+    <p>Try <a href="https://portal.atlasonesolutions.com">portal.atlasonesolutions.com</a> again in a few minutes. You do not need to do anything else.</p>
+  </div>
+  <p class="small">Atlas One Solutions LLC, Lehi, UT</p>
+</div>
+</body>
+</html>
