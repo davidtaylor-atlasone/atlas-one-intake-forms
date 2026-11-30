@@ -276,7 +276,7 @@ input::placeholder{color:var(--navy-50)}
 .hm-name{color:var(--hm-blue);font-weight:700}
 .plan-card .lbl.hm{color:var(--hm-blue)}
 .svc-line .pby{display:block;font-size:13px;color:var(--navy-70)}
-.plan-pick{display:grid;gap:10px;margin:0 0 16px}
+.plan-pick{display:grid;gap:10px;margin:0 0 16px}.waiver{border:2px solid var(--navy);border-radius:var(--radius);background:#fff;padding:16px 18px;margin:0 0 18px}.waiver h3{font-size:18px;margin:0 0 8px}.waiver-text{font-size:14px;line-height:1.55;background:var(--mist);border-radius:12px;padding:12px 14px;margin:0 0 12px}.opt-plan.mem{border:2px solid var(--peri)}.opt-plan.mem ul{margin:6px 0 12px}.plan-pick .choice.decline{border-style:dashed}
 .plan-pick .choice{flex-wrap:wrap}
 .plan-pick .price{margin-left:auto;font-weight:700;font-size:18px;white-space:nowrap}
 .plan-pick ul{flex-basis:100%;margin:8px 0 0 34px;padding-left:18px;font-size:14px;color:var(--navy-70)}
@@ -343,6 +343,7 @@ html[lang="es"] .es-only{display:block}
     <div class="row">
       <div class="c8"><label class="f" for="leadState">What state do you live and work in?</label><select id="leadState" name="lead.state" data-req data-states><option value="">Choose a state</option></select><div class="errmsg">Choose a state.</div></div>
     </div>
+    <div class="notice" id="hqHeads" role="note"><h3>Before you start: the health questions</h3><p>You will enter some information and answer a short health questionnaire. If you answer Yes to any one health question, you cannot join the HealtheMe plans. Period.</p><p>A Yes opens other Atlas One options instead: the Redirect Health medical plans, and if those cost too much, the Redirect Health membership.</p></div>
     <div class="notice soft" id="startOutside" hidden role="status"><h3 id="startOutsideTitle"></h3><p>You can still join Atlas One for your business setup and payroll, with an outside health plan option. Keep going and we will show you how it works.</p></div>
     <div class="row">
       <div class="c6"><label class="f" for="leadFirst">First name</label><input type="text" id="leadFirst" name="lead.firstName" autocomplete="given-name" data-req><div class="errmsg">Enter your first name.</div></div>
@@ -357,6 +358,7 @@ html[lang="es"] .es-only{display:block}
   
   <section class="step" data-step="health" data-title="Health questions">
     <h1>Health questions</h1>
+    <div class="notice" id="hqWarn" role="note"><h3>A Yes on any question means no HealtheMe plan</h3><p>If you answer Yes to any one question below, you cannot join the HealtheMe plans. Period. You can still choose a Redirect Health medical plan, or the Redirect Health membership if those cost too much.</p></div>
     <p class="intro" id="hqIntro"></p>
     <p class="hq-rule"><b id="hqRule"></b></p>
     <div class="notice soft" id="hqPlaceholder" hidden><h3>Placeholder questions</h3><p>For testing only.</p></div>
@@ -387,6 +389,27 @@ html[lang="es"] .es-only{display:block}
     </div>
   </section>
   
+<section class="step" data-step="hmplan" data-title="Your HealtheMe plan">
+    <h1>Your HealtheMe plan</h1>
+    <p class="intro">Your health answers fit the HealtheMe plans. Keep the plan you chose, or decline it if the cost does not work for you.</p>
+    <div class="opt-plan" id="hmPlanBox"></div>
+    <fieldset data-group="hmChoice" data-req>
+      <legend>Do you want to keep this HealtheMe plan?</legend>
+      <div class="choices">
+        <label class="choice"><input type="radio" name="hm.choice" value="keep"><span class="mark"></span><span><b>Yes, keep my HealtheMe plan</b></span></label>
+        <label class="choice"><input type="radio" name="hm.choice" value="decline"><span class="mark"></span><span><b>No, decline HealtheMe</b><span class="d">It costs too much, or I cannot afford it. You will see the Redirect Health medical plans next.</span></span></label>
+      </div>
+      <div class="errmsg">Choose one.</div>
+    </fieldset>
+    <div class="waiver" data-when="hm.choice=decline">
+      <h3>Waiver of HealtheMe coverage</h3>
+      <div class="notice soft" data-assist-only hidden><h3>Producer: hand the screen to the owner</h3><p>Only the owner checks the box and signs this waiver.</p></div>
+      <p class="waiver-text" id="waiveHmText"></p>
+      <div data-group="waiveHm" data-req><label class="choice box"><input type="checkbox" id="waiveHm" name="waive.healtheme" value="yes" data-nosave><span class="mark"></span><span><b>I am waiving HealtheMe coverage</b><span class="d">For myself and anyone I would have covered</span></span></label><div class="errmsg">Check the box to waive this coverage.</div></div>
+      <div class="row" style="margin-top:12px"><div class="c8"><label class="f" for="waiveHmSig">Type your full legal name to sign</label><input type="text" id="waiveHmSig" name="waivesig.healtheme" data-req data-v="siglead" data-nosave autocomplete="off"><div class="errmsg">Type your first and last name, as you entered them on the first page.</div></div></div>
+    </div>
+  </section>
+
   <section class="step" data-step="outside" data-title="Your health plan">
     <h1 id="outsideTitle">Your health plan option</h1>
     <p class="intro" id="outsideIntro"></p>
@@ -406,6 +429,24 @@ html[lang="es"] .es-only{display:block}
       <div class="plan-pick" id="medPlans"></div>
       <div class="errmsg">Choose a medical plan.</div>
     </fieldset>
+    <div data-when="outside.medicalPlan=decline">
+      <div class="waiver">
+        <h3>Waiver of Redirect Health coverage</h3>
+        <div class="notice soft" data-assist-only hidden><h3>Producer: hand the screen to the owner</h3><p>Only the owner checks the box and signs this waiver.</p></div>
+        <p class="waiver-text" id="waiveRdText"></p>
+        <div data-group="waiveRd" data-req><label class="choice box"><input type="checkbox" id="waiveRd" name="waive.redirect" value="yes" data-nosave><span class="mark"></span><span><b>I am waiving the Redirect Health medical plans</b><span class="d">EverydayCARE Routine Care, Hospital and Hospital PLUS</span></span></label><div class="errmsg">Check the box to waive this coverage.</div></div>
+        <div class="row" style="margin-top:12px"><div class="c8"><label class="f" for="waiveRdSig">Type your full legal name to sign</label><input type="text" id="waiveRdSig" name="waivesig.redirect" data-req data-v="siglead" data-nosave autocomplete="off"><div class="errmsg">Type your first and last name, as you entered them on the first page.</div></div></div>
+      </div>
+      <div class="opt-plan mem" id="memBox" data-when-check="waiveRd">
+        <span class="lbl">Your remaining option</span>
+        <h3 id="memTitle">Redirect Health membership</h3>
+        <span class="status" id="memPrice"></span>
+        <ul id="memList"></ul>
+        <p><b>How you pay.</b> <span id="memBilling"></span></p>
+        <p><b>Payroll.</b> <span id="memPayroll"></span></p>
+        <div data-group="memEnroll" data-req><label class="choice box"><input type="checkbox" name="membership.enroll" value="yes"><span class="mark"></span><span><b>Enroll me in the Redirect Health membership</b><span class="d">Available only because you waived the plans above</span></span></label><div class="errmsg">Check the box to choose the membership.</div></div>
+      </div>
+    </div>
     <ul class="small muted" id="medNotes" style="padding-left:18px"></ul>
     <p class="intro" style="margin-bottom:0">Next, the details we need to set up your business and payroll. It takes about 10 minutes.</p>
   </section>
@@ -587,14 +628,14 @@ html[lang="es"] .es-only{display:block}
   
   <section class="step" data-step="payroll" data-title="Payroll">
     <h1>Payroll information</h1>
-    <p class="intro">This plan runs payroll every month, on the 15th, for everyone.</p>
+    <p class="intro" id="payIntro">This plan runs payroll every month, on the 15th, for everyone.</p>
     <div class="row">
-      <div class="c6"><label class="f" for="payCycle">Pay cycle</label><select id="payCycle" name="payroll.payCycle" data-req><option value="Monthly" selected>Monthly, on the 15th</option></select><div class="hint">Monthly payroll is how your health premium is paid. It is the same for every owner on the plan.</div><div class="errmsg">Choose how often.</div></div>
+      <div class="c6"><label class="f" for="payCycle">Pay cycle</label><select id="payCycle" name="payroll.payCycle" data-req><option value="Monthly" selected>Monthly, on the 15th</option></select><div class="hint" id="payHint">Monthly payroll is how your health premium is paid. It is the same for every owner on the plan.</div><div class="errmsg">Choose how often.</div></div>
     </div>
     <div class="law">
       <b>Your owner pay, the simple way.</b>
       <p style="margin:6px 0 0">By law, every S-Corp must run W-2 payroll for the owner at least once a year to stay compliant. We can do that as a net zero check: a paper trail that records part of what you already took as an owner's draw (also called a member's draw or distribution) as your wages. No paycheck is deposited. The payroll taxes on those wages are drafted from your business account and filed for you.</p>
-      <p style="margin:6px 0 0">The two work together: monthly payroll pays your health premium, and the net zero check is how we record your owner pay.</p>
+      <p style="margin:6px 0 0" id="lawPremium">The two work together: monthly payroll pays your health premium, and the net zero check is how we record your owner pay.</p>
     </div>
     <fieldset>
       <legend>Your owner wages for the year</legend>
@@ -922,7 +963,7 @@ html[lang="es"] .es-only{display:block}
 
 <script>
 window.HP = {
-  version: '2026-11-24 r8 (S-Corp only, monthly payroll on the 15th, Redirect Cobalt plans, extras, HealtheMe brand)',
+  version: '2026-11-30 r9 (decline for cost: Redirect plans with Routine Care, then the Redirect membership; signed waivers)',
   program: {
     name: 'HealtheMe',
     issuer: 'US HealthCenter',
@@ -1067,7 +1108,7 @@ window.HP = {
 </script>
 <script>
 window.HP_TERMS = {"atlas-one": {"title": "HEALTHEME SERVICE SCHEDULE", "version": "2026-10-24.56c91d1ef57a", "sha256": "56c91d1ef57abbda3924b0ec36978600148fc3222f779efc9d3f206a9d10019e", "text": "HEALTHEME SERVICE SCHEDULE\nThis Schedule is part of the Master Client Services Agreement below, between Atlas One Solutions LLC and the Client named on the signature page. It covers the HealtheMe program.\n1.  Services\nAtlas One provides the services listed under \"Services you chose\" at the top of this agreement. The standard HealtheMe services are enrollment in the HealtheMe health plan the Client chose, with the plan, network and coverage tier listed, and payroll setup and support on the Client's payroll platform. Optional services, such as bookkeeping, tax, business formation, HR support or another service, apply only when they are listed.\n2.  Payroll platform\nPayroll, payroll tax filing and, for a PEO, co employment are provided by the payroll platform under its own agreement, which the Client signs separately. Atlas One is not a party to that agreement and does not change its terms.\n3.  Fees\nOne time fees, such as business formation and setup or payroll tax account setup, are listed with the service they belong to. Health plan premiums follow the Client's HealtheMe quote. Atlas One's payroll service fee is quoted for the Client's company and confirmed in writing before it is charged.\n4.  Start date\nSetups received by the 15th of a month start on the 1st of the next month. Setups received after the 15th start on the 1st of the month after that. No coverage starts before January 1, 2027.\n5.  Client information\nThe Client confirms that the information given in the HealtheMe onboarding form is true and complete, and will tell Atlas One about any change.\n6.  Sensitive information\nSocial Security numbers, bank numbers and state tax portal logins are kept in a restricted folder that only Atlas One's setup team can open. They are shared only with the payroll platform, and only to set up and run the Client's payroll.\n7.  Ending this Schedule\nSection 3 of the Master Client Services Agreement applies. Ending this Schedule does not end the platform agreement; the Client ends that under its own terms.\n\nMASTER CLIENT SERVICES AGREEMENT\nThis Master Client Services Agreement (this Agreement) is entered into as of ____________________ between Atlas One Solutions LLC, a Utah limited liability company (Atlas One), and ____________________ (Client). This Agreement, together with every Schedule the Client signs, is the whole agreement between the parties for the services described.\n1.  Services\nAtlas One provides the services described in each signed Schedule. A Schedule sets the scope, the deliverables, and any terms specific to that service, and is incorporated into this Agreement by reference. Adding a new service means signing a new Schedule, not renegotiating this Agreement.\n2.  Fees and billing\nFees are set in each Schedule. Monthly fees are billed in advance and charged automatically to the payment method on file, or invoiced with payment due within fifteen days of the invoice date if the Client has not set up automatic payment. One time and setup fees are due at signing unless the Schedule says otherwise. Every price in a Schedule is confirmed at signing and does not change mid term without written notice. ACH is preferred and has no fee. Credit card payments carry a 3.5% processing fee. Invoices not paid within ten days of the due date add a late fee of 1.5% per month on the overdue balance.\n3.  Term and termination\nThis Agreement begins on the date above and continues month to month unless a Schedule states a different term. Either party may end a service by giving thirty days written notice; ending one service does not end the others. Atlas One may suspend or end a service immediately if a payment is more than thirty days past due. On termination, Atlas One delivers or returns the Client's own data and materials within a reasonable time.\n4.  Confidentiality\nEach party will keep the other's confidential business information private and use it only to perform this Agreement, except information that is already public, was already known, or must be disclosed by law. This obligation survives the end of this Agreement.\n5.  Data access\nWhere a service requires access to the Client's accounts, software, or records, the Client grants that access and keeps it active for as long as the service runs. Atlas One accesses only what a service requires, and the Client's data stays the Client's property at all times.\n6.  Vendor neutral statement\nAtlas One is vendor neutral. Where a service involves placing coverage, software, or a service with a third party, Atlas One gathers options, presents them side by side, and the Client chooses; Atlas One does not steer the Client toward one vendor over another for its own benefit.\n7.  Independent contractor\nAtlas One provides these services as an independent contractor, not as the Client's employee, partner, or joint venturer. Nothing in this Agreement creates an employment relationship between Atlas One and the Client's workforce, except where a separate, clearly labeled co-employment agreement says otherwise.\n8.  Not legal, tax, or insurance advice\nAtlas One is not a law firm, a CPA firm, or an insurance carrier. Guidance provided is practical and operational, not legal, tax, or coverage advice; the Client should have its own attorney, CPA, or licensed agent review any document, filing, or coverage decision that carries legal or financial weight.\n9.  Limitation of liability\nAtlas One's total liability arising from this Agreement, for any service, is limited to the fees the Client paid Atlas One for that service in the three months before the event giving rise to the claim. Neither party is liable to the other for indirect, incidental, or consequential damages. Nothing in this Agreement limits liability where the law does not allow it to be limited.\n10.  Hold harmless and indemnification\nThe Client will hold Atlas One harmless from, and indemnify Atlas One against, claims arising from the Client's own decisions, the Client's use of a deliverable without having it reviewed as recommended, or information the Client provided that Atlas One reasonably relied on. This clause does not cover Atlas One's own gross negligence or willful misconduct.\n11.  Governing law\nThis Agreement is governed by the laws of the State of Utah, without regard to conflict of law rules. Any dispute is resolved in the state or federal courts located in Utah.\n12.  General\nThis Agreement, with its Schedules, is the entire agreement between the parties on this subject and replaces any earlier discussion or proposal. A change to this Agreement must be in writing and signed by both parties. If a court finds one part of this Agreement unenforceable, the rest stays in effect.\n13.  AI assistants\nAtlas One uses AI assistants, supervised by our team, to help with scheduling, documents and follow-up. Some messages and calls may be handled with their help. Atlas One stays responsible for the services either way, and clause 4 (Confidentiality) covers any information an AI assistant handles.\n"}, "cornerstone-peo": {"title": "CORNERSTONE PEO CLIENT SERVICE AGREEMENT", "version": "2026-10-24.5d9320c36aef", "sha256": "5d9320c36aeff88e387854d34504f45b150d7f60266e2bed7792f55fcd9d6d5d", "text": "CORNERSTONE PEO CLIENT SERVICE AGREEMENT\nCornerstone supplies the text of this agreement.\nPLACEHOLDER. Until Cornerstone PEO supplies its Client Service Agreement text and approves it being signed through the Atlas One onboarding tool, this screen shows this placeholder and no real agreement is formed. The final text comes from Cornerstone PEO, word for word, with its Exhibit A and any addendum.\nWhat Atlas One fills in: the company information above and the rate sheet. Atlas One never changes Cornerstone PEO's terms.\n"}, "guaranty-cornerstone": {"title": "PERSONAL GUARANTY (CORNERSTONE PEO)", "version": "2026-10-24.eb8c53dd8b33", "sha256": "eb8c53dd8b3377ed1bfcc1c584fb69b8351915f769c5df78f6997d3b9bd5fe95", "text": "PERSONAL GUARANTY (CORNERSTONE PEO)\nCornerstone supplies the text of this guaranty (Exhibit A of the Cornerstone PEO proposal terms).\nWho signs: the business owner who is signing this onboarding (Owner 1) only. A spouse or any other owner never signs it.\nPLACEHOLDER. Until Cornerstone PEO supplies the guaranty text and approves it being signed through the Atlas One onboarding tool, no guaranty is formed by this screen.\n"}, "guaranty-vero": {"title": "PERSONAL GUARANTY (VERO HCM PEO)", "version": "2026-10-24.091c634c7a31", "sha256": "091c634c7a31dda70845c40b7cf3ee509af87c0594536f155c1c1236ec7213e9", "text": "PERSONAL GUARANTY (VERO HCM PEO)\nThis guaranty is the personal guaranty required by section 10 of the VeroHCM Client Service Agreement (PEO), in the form of its Exhibit A (\"Payment Method and Financial Guaranty\"), published at https://www.verohcm.com/terms-and-conditions-peo. That published text is the guaranty; it is part of this signature as if written here.\nIn plain words: the person signing personally promises that the business will meet its obligations to Vero.\nWho signs: the business owner who is signing this onboarding (Owner 1) only. A spouse or any other owner never signs it.\n"}, "vero-aso": {"title": "VERO HCM ASO TERMS AND CONDITIONS", "version": "2026-10-24.4e09f58da5a8", "sha256": "4e09f58da5a84d3b95e0d884fd0fbea2a57a9ba37c5d380e9807246a23513571", "text": "VERO HCM ASO TERMS AND CONDITIONS\nThis agreement is made up of the company information and the rate sheet shown above, and the VeroHCM terms and conditions published by Vero at https://www.verohcm.com/terms-and-conditions. Those published terms are part of this agreement as if written here. Please open the link and read them in full. If anything here differs from the published terms, the published terms control.\nKey points, in plain words (a summary only, not the terms):\n1.  Payroll data is due 2 banking days before the check date.\n2.  A minimum of $100 a month applies in any month no payroll runs.\n3.  Returned (NSF) payments carry fees.\n4.  Either side ends the service with 30 days notice; a $120 audit fee applies at termination.\n5.  The terms are governed by Utah law.\n6.  Direct deposit needs an ACH authorization. If Vero signs payroll checks for the business, an Authorized Agent signature form is also signed.\nAtlas One fills in the company information and the rate sheet. Atlas One never changes Vero's terms.\n"}, "vero-peo": {"title": "VERO HCM CLIENT SERVICE AGREEMENT (PEO)", "version": "2026-10-24.7485b27b5e5b", "sha256": "7485b27b5e5bd94a4df703e44b9acfda4450189b918338a1203c447299040205", "text": "VERO HCM CLIENT SERVICE AGREEMENT (PEO)\nThis agreement is made up of the company information and the Rate Sheet (Schedule II) shown above, and the VeroHCM Client Service Agreement (PEO) Terms of Service published by Vero at https://www.verohcm.com/terms-and-conditions-peo (last updated June 30, 2026). Those published terms are part of this agreement as if written here. Please open the link and read them in full. If anything here differs from the published terms, the published terms control.\nKey points, in plain words (a summary only, not the terms):\n1.  Vero covers only the employees in the job positions on the Rate Sheet (Schedule II).\n2.  The business owner who signs (Owner 1) signs a personal guaranty (section 10 and Exhibit A).\n3.  The client keeps business insurance of at least $1,000,000 liability, with Vero listed as an additional insured.\n4.  Payments to Vero are made by check, wire transfer, ACH or certified funds, as set in Exhibit A, before payroll is issued.\n5.  The term is one year and renews each year unless ended under the published terms.\nAtlas One fills in the company information and the rate sheet. Atlas One never changes Vero's terms.\n"}};
-window.HP_OUTSIDE = {"chosen": "redirect", "pending": {"title": "An outside health plan option", "status": "Plan to be chosen", "summary": "", "premiumSetup": "How the premium is paid depends on the plan. We confirm it with you before anything is charged."}, "options": {"redirect": {"clientName": "Redirect Health medical plans", "title": "Redirect Health medical plans", "summary": "Comprehensive medical plans from Redirect Health, set up as a master plan through Cornerstone PEO. Every plan includes a 24/7 medical team, $0 virtual and in-network office visits with 48 hour pre-authorization, $0 labs and mental health tele-counseling.", "premiumSetup": "The business pays the premium through your monthly payroll.", "upfrontMonths": null, "prices": [], "plans": [{"id": "cobalt-hospital", "name": "EverydayCARE Hospital", "tag": "Comprehensive", "monthly": {"EE": 473, "ES": 935, "EC": 968, "EF": 1368}, "highlights": ["$0 copay virtual and in-network office visits (48 hour pre-authorization)", "$0 labs, mental health tele-counseling and virtual specialist consults", "Specialists and advanced imaging (MRI, CT, PET): $50 copay with pre-authorization", "Hospital care: $2,000 deductible, 20% coinsurance, $4,000 out-of-pocket max (individual); $4,000 deductible, $6,000 max (family)", "Emergency room: $500 copay plus 20% coinsurance", "Meets the ACA employer coverage rules (Penalty A and B)"]}, {"id": "cobalt-hospital-plus", "name": "EverydayCARE Hospital PLUS", "tag": "Most coverage", "monthly": {"EE": 587, "ES": 1169, "EC": 1209, "EF": 1700}, "highlights": ["Everything in EverydayCARE Hospital, with expanded labs and prescriptions", "Embedded family deductible", "Also covers dialysis, residential treatment facilities and skilled nursing", "Meets the ACA employer coverage rules (Penalty A and B)"]}], "notes": ["Network: Multiplan PHCS practitioner network, or add any doctor who accepts the plan 48 hours before a visit.", "Pre-authorization is required for all non-emergency care. A medical questionnaire may be required for some plans.", "This summary is an overview. The Summary Plan Description sets the actual coverage."]}, "marketplace": {"clientName": "", "title": "Marketplace health plan", "summary": "", "premiumSetup": "", "upfrontMonths": null, "prices": []}}, "extras": {"dentalAreas": {"1": ["AL", "AR", "KY", "LA", "NM", "PR"], "2": ["AZ", "MD", "MO", "MS", "OH", "OK", "PA", "TN", "VA", "WV"], "3": ["DC", "IA", "IN", "KS", "NE", "RI", "SC", "TX", "CO"], "4": ["AK", "DE", "FL", "GA", "ID", "IL", "ME", "MI", "MT", "NV", "NY", "SD", "UT", "VT", "WA", "WI", "WY"], "5": ["CA", "CT", "HI", "MA", "MN", "NC", "ND", "NH", "NJ", "OR"]}, "dental": [{"id": "dental-basic", "name": "Basic Dental", "monthly": {"1": [25.08, 48.44, 82.56], "2": [28.4, 54.96, 93.6], "3": [30.92, 59.8, 101.84], "4": [33.36, 64.52, 109.92], "5": [38.24, 73.92, 125.88]}}, {"id": "dental-deluxe", "name": "Deluxe Dental", "monthly": {"1": [29.32, 56.2, 93.92], "2": [33.28, 63.8, 106.52], "3": [36.2, 69.4, 115.88], "4": [39.12, 74.92, 125.2], "5": [44.8, 85.92, 143.44]}}, {"id": "dental-enhanced", "name": "Enhanced Dental", "monthly": {"1": [43.68, 87.56, 164.8], "2": [49.52, 99.32, 186.84], "3": [53.88, 108.04, 203.28], "4": [58.16, 116.64, 219.48], "5": [66.6, 133.56, 251.32]}}], "vision": [{"id": "vision-vsp", "name": "VSP Vision", "monthly": {"EE": 8.4, "EC": 15.04, "ES": 16.2, "EF": 22.84}}, {"id": "vision-eyemed", "name": "EyeMed Insight Vision", "monthly": {"EE": 8.4, "EC": 15.04, "ES": 16.2, "EF": 22.84}}], "accident": [{"id": "accident-1", "name": "Accident Plan 1", "monthly": {"EE": 4.83, "ES": 8.51, "EC": 10.26, "EF": 13.39}}, {"id": "accident-2", "name": "Accident Plan 2", "monthly": {"EE": 7.63, "ES": 13.35, "EC": 16.63, "EF": 21.48}}], "hospitalIndemnity": [{"id": "hi-1", "name": "Hospital Indemnity Plan 1", "monthly": {"EE": 5.33, "ES": 19.24, "EC": 6.5, "EF": 24.18}}, {"id": "hi-2", "name": "Hospital Indemnity Plan 2", "monthly": {"EE": 7.93, "ES": 28.86, "EC": 9.75, "EF": 36.14}}], "identity": [{"id": "idp-individual", "name": "Identity Protection Select, individual", "monthly": 5.95}, {"id": "idp-family", "name": "Identity Protection Select, family", "monthly": 11.95}], "pet": [{"id": "pet-one", "name": "Total Pet Plan, one pet", "monthly": 11.75}, {"id": "pet-family", "name": "Total Pet Plan, family plan", "monthly": 18.5}], "byAge": [{"id": "critical-illness", "name": "Critical Illness Insurance", "doc": "https://www.cornerstonepeo.com/_files/ugd/e5a47e_6781dcd7b87747b4aab0ae029e07692f.pdf"}, {"id": "disability", "name": "Disability Insurance", "doc": "https://www.cornerstonepeo.com/_files/ugd/e5a47e_572781306bee45a4a8ada387f36ce972.pdf"}, {"id": "life", "name": "Whole Life Insurance ($5,000 to $250,000)", "doc": "https://www.cornerstonepeo.com/_files/ugd/e5a47e_ddcc825b199244e28ecba4ea36b80033.pdf"}], "free": [{"id": "medicare-help", "name": "Medicare assistance at no extra cost", "doc": "https://www.cornerstonepeo.com/_files/ugd/e5a47e_76fc22afb4dc4b75a0387939ea7177c7.pdf"}], "docs": {"accident": "https://www.cornerstonepeo.com/_files/ugd/e5a47e_eb17e01287764940a14d7221c93248f9.pdf", "hospitalIndemnity": "https://www.cornerstonepeo.com/_files/ugd/e5a47e_24afc56ced2e4377820be1c9b6f8cc03.pdf", "identity": "https://www.cornerstonepeo.com/_files/ugd/e5a47e_bf4b067416704a898141ccd963eb4f8e.pdf", "pet": "https://www.cornerstonepeo.com/_files/ugd/e5a47e_e5e220356c604514beda7bf579adc438.pdf"}}};
+window.HP_OUTSIDE = {"chosen": "redirect", "pending": {"title": "An outside health plan option", "status": "Plan to be chosen", "summary": "", "premiumSetup": "How the premium is paid depends on the plan. We confirm it with you before anything is charged."}, "options": {"redirect": {"clientName": "Redirect Health medical plans", "title": "Redirect Health medical plans", "summary": "Medical plans from Redirect Health, set up as a master plan through Cornerstone PEO. Every plan includes a 24/7 medical team, $0 virtual and in-network office visits with 48 hour pre-authorization, $0 labs and mental health tele-counseling.", "premiumSetup": "The business pays the premium through your monthly payroll.", "upfrontMonths": null, "prices": [], "plans": [{"id": "cobalt-routine", "name": "EverydayCARE Routine Care", "tag": "Lowest cost", "monthly": {"EE": 171, "ES": 307, "EC": 307, "EF": 455}, "highlights": ["$0 copay virtual and in-network primary and urgent care visits (48 hour pre-authorization)", "Pediatric care, annual physicals, well child visits, 12 chiropractic visits a year and X-rays", "$0 basic labs and mental health tele-counseling; basic prescriptions and immunizations", "Specialists, advanced imaging and hospital care are not covered: Redirect helps arrange them, at your cost", "Meets the ACA minimum essential coverage rule (Penalty A only)"]}, {"id": "cobalt-hospital", "name": "EverydayCARE Hospital", "tag": "Comprehensive", "monthly": {"EE": 473, "ES": 935, "EC": 968, "EF": 1368}, "highlights": ["$0 copay virtual and in-network office visits (48 hour pre-authorization)", "$0 labs, mental health tele-counseling and virtual specialist consults", "Specialists and advanced imaging (MRI, CT, PET): $50 copay with pre-authorization", "Hospital care: $2,000 deductible, 20% coinsurance, $4,000 out-of-pocket max (individual); $4,000 deductible, $6,000 max (family)", "Emergency room: $500 copay plus 20% coinsurance", "Meets the ACA employer coverage rules (Penalty A and B)"]}, {"id": "cobalt-hospital-plus", "name": "EverydayCARE Hospital PLUS", "tag": "Most coverage", "monthly": {"EE": 587, "ES": 1169, "EC": 1209, "EF": 1700}, "highlights": ["Everything in EverydayCARE Hospital, with expanded labs and prescriptions", "Embedded family deductible", "Also covers dialysis, residential treatment facilities and skilled nursing", "Meets the ACA employer coverage rules (Penalty A and B)"]}], "notes": ["Network: Multiplan PHCS practitioner network, or add any doctor who accepts the plan 48 hours before a visit.", "Pre-authorization is required for all non-emergency care. A medical questionnaire may be required for some plans.", "This summary is an overview. The Summary Plan Description sets the actual coverage."]}, "marketplace": {"clientName": "", "title": "Marketplace health plan", "summary": "", "premiumSetup": "", "upfrontMonths": null, "prices": []}}, "extras": {"dentalAreas": {"1": ["AL", "AR", "KY", "LA", "NM", "PR"], "2": ["AZ", "MD", "MO", "MS", "OH", "OK", "PA", "TN", "VA", "WV"], "3": ["DC", "IA", "IN", "KS", "NE", "RI", "SC", "TX", "CO"], "4": ["AK", "DE", "FL", "GA", "ID", "IL", "ME", "MI", "MT", "NV", "NY", "SD", "UT", "VT", "WA", "WI", "WY"], "5": ["CA", "CT", "HI", "MA", "MN", "NC", "ND", "NH", "NJ", "OR"]}, "dental": [{"id": "dental-basic", "name": "Basic Dental", "monthly": {"1": [25.08, 48.44, 82.56], "2": [28.4, 54.96, 93.6], "3": [30.92, 59.8, 101.84], "4": [33.36, 64.52, 109.92], "5": [38.24, 73.92, 125.88]}}, {"id": "dental-deluxe", "name": "Deluxe Dental", "monthly": {"1": [29.32, 56.2, 93.92], "2": [33.28, 63.8, 106.52], "3": [36.2, 69.4, 115.88], "4": [39.12, 74.92, 125.2], "5": [44.8, 85.92, 143.44]}}, {"id": "dental-enhanced", "name": "Enhanced Dental", "monthly": {"1": [43.68, 87.56, 164.8], "2": [49.52, 99.32, 186.84], "3": [53.88, 108.04, 203.28], "4": [58.16, 116.64, 219.48], "5": [66.6, 133.56, 251.32]}}], "vision": [{"id": "vision-vsp", "name": "VSP Vision", "monthly": {"EE": 8.4, "EC": 15.04, "ES": 16.2, "EF": 22.84}}, {"id": "vision-eyemed", "name": "EyeMed Insight Vision", "monthly": {"EE": 8.4, "EC": 15.04, "ES": 16.2, "EF": 22.84}}], "accident": [{"id": "accident-1", "name": "Accident Plan 1", "monthly": {"EE": 4.83, "ES": 8.51, "EC": 10.26, "EF": 13.39}}, {"id": "accident-2", "name": "Accident Plan 2", "monthly": {"EE": 7.63, "ES": 13.35, "EC": 16.63, "EF": 21.48}}], "hospitalIndemnity": [{"id": "hi-1", "name": "Hospital Indemnity Plan 1", "monthly": {"EE": 5.33, "ES": 19.24, "EC": 6.5, "EF": 24.18}}, {"id": "hi-2", "name": "Hospital Indemnity Plan 2", "monthly": {"EE": 7.93, "ES": 28.86, "EC": 9.75, "EF": 36.14}}], "identity": [{"id": "idp-individual", "name": "Identity Protection Select, individual", "monthly": 5.95}, {"id": "idp-family", "name": "Identity Protection Select, family", "monthly": 11.95}], "pet": [{"id": "pet-one", "name": "Total Pet Plan, one pet", "monthly": 11.75}, {"id": "pet-family", "name": "Total Pet Plan, family plan", "monthly": 18.5}], "byAge": [{"id": "critical-illness", "name": "Critical Illness Insurance", "doc": "https://www.cornerstonepeo.com/_files/ugd/e5a47e_6781dcd7b87747b4aab0ae029e07692f.pdf"}, {"id": "disability", "name": "Disability Insurance", "doc": "https://www.cornerstonepeo.com/_files/ugd/e5a47e_572781306bee45a4a8ada387f36ce972.pdf"}, {"id": "life", "name": "Whole Life Insurance ($5,000 to $250,000)", "doc": "https://www.cornerstonepeo.com/_files/ugd/e5a47e_ddcc825b199244e28ecba4ea36b80033.pdf"}], "free": [{"id": "medicare-help", "name": "Medicare assistance at no extra cost", "doc": "https://www.cornerstonepeo.com/_files/ugd/e5a47e_76fc22afb4dc4b75a0387939ea7177c7.pdf"}], "docs": {"accident": "https://www.cornerstonepeo.com/_files/ugd/e5a47e_eb17e01287764940a14d7221c93248f9.pdf", "hospitalIndemnity": "https://www.cornerstonepeo.com/_files/ugd/e5a47e_24afc56ced2e4377820be1c9b6f8cc03.pdf", "identity": "https://www.cornerstonepeo.com/_files/ugd/e5a47e_bf4b067416704a898141ccd963eb4f8e.pdf", "pet": "https://www.cornerstonepeo.com/_files/ugd/e5a47e_e5e220356c604514beda7bf579adc438.pdf"}}, "membership": {"status": "placeholder", "title": "Redirect Health membership", "monthly": null, "approxMonthly": 80, "priceLine": "About $80 a month. The final price and full details are coming soon.", "cardLine": "Billed to you by Redirect Health", "highlights": ["A very basic plan: helps with copays, prescriptions and everyday care", "Similar to EverydayCARE Routine Care, but smaller and different", "Full plan details coming soon"], "billing": "You pay Redirect Health directly. Redirect sends you a bill each month; it is not taken out of payroll.", "payrollNote": "Your S-Corp only needs to run payroll once a year to stay compliant. We confirm the date with you."}, "waivers": {"healtheme": {"version": "2026-11-30", "coverage": "HealtheMe health plan", "text": "I was offered the HealtheMe health plan and I am declining it because of its cost. I understand that by waiving it, I and anyone I would have covered will have no coverage under the HealtheMe plans, and that I may not be able to join them later except at open enrollment or after a qualifying life event. I understand I will be offered the Redirect Health medical plans instead. Atlas One Solutions, Cornerstone PEO and the plan's carriers and administrators are not responsible for any medical costs the HealtheMe plan would have paid."}, "redirect": {"version": "2026-11-30", "coverage": "Redirect Health medical plans (EverydayCARE Routine Care, Hospital and Hospital PLUS)", "text": "I was offered the Redirect Health medical plans (EverydayCARE Routine Care, Hospital and Hospital PLUS) through Cornerstone PEO and I am declining them because of their cost, or because I want a smaller, more basic option. I understand that by waiving them, I and anyone I would have covered will have no coverage under these plans, and that I may not be able to join them later except at open enrollment or after a qualifying life event. I understand the only health option left to me is the Redirect Health membership, a very basic option that I pay to Redirect Health directly. Atlas One Solutions, Cornerstone PEO and the plans' carriers and administrators are not responsible for any medical costs these plans would have paid."}}};
 </script>
 <script>
 /* HealtheMe onboarding in Spanish (David 2026-11-21). One table: English text as the page shows it, then Spanish.
@@ -1910,10 +1951,72 @@ window.HP_ES = {
     ["Know a business that could use us?", "¿Conoce un negocio al que podamos ayudar?"],
     ["Refer them for any of our services and earn a referral reward through the Atlas One partner program. Every referral is tracked from the first introduction to the payout. Call", "Recomiéndelo para cualquiera de nuestros servicios y gane una recompensa por referido con el programa de socios de Atlas One. Cada referido se registra desde la primera presentación hasta el pago. Llame al"],
     ["to refer someone.", "para recomendar a alguien."],
-    ['Tennessee', 'Tennessee']
+    ['Tennessee', 'Tennessee'],
+    // 2026-11-30 (David): decline for cost, Redirect Routine Care, the membership and the signed waivers
+    ["Before you start: the health questions", "Antes de empezar: las preguntas de salud"],
+    ["You will enter some information and answer a short health questionnaire. If you answer Yes to any one health question, you cannot join the HealtheMe plans. Period.", "Usted ingresará algunos datos y contestará un breve cuestionario de salud. Si responde Sí a cualquier pregunta de salud, no puede unirse a los planes HealtheMe. Sin excepción."],
+    ["A Yes opens other Atlas One options instead: the Redirect Health medical plans, and if those cost too much, the Redirect Health membership.", "Un Sí le abre otras opciones de Atlas One: los planes médicos de Redirect Health y, si esos cuestan demasiado, la membresía de Redirect Health."],
+    ["A Yes on any question means no HealtheMe plan", "Un Sí en cualquier pregunta significa que no hay plan HealtheMe"],
+    ["If you answer Yes to any one question below, you cannot join the HealtheMe plans. Period. You can still choose a Redirect Health medical plan, or the Redirect Health membership if those cost too much.", "Si responde Sí a cualquier pregunta de abajo, no puede unirse a los planes HealtheMe. Sin excepción. Aún puede elegir un plan médico de Redirect Health, o la membresía de Redirect Health si esos cuestan demasiado."],
+    ["Your health answers fit the HealtheMe plans. Keep the plan you chose, or decline it if the cost does not work for you.", "Sus respuestas de salud califican para los planes HealtheMe. Conserve el plan que eligió, o rechácelo si el costo no le funciona."],
+    ["Do you want to keep this HealtheMe plan?", "¿Desea conservar este plan HealtheMe?"],
+    ["Yes, keep my HealtheMe plan", "Sí, conservar mi plan HealtheMe"],
+    ["No, decline HealtheMe", "No, rechazar HealtheMe"],
+    ["It costs too much, or I cannot afford it. You will see the Redirect Health medical plans next.", "Cuesta demasiado, o no puedo pagarlo. A continuación verá los planes médicos de Redirect Health."],
+    ["Waiver of HealtheMe coverage", "Renuncia a la cobertura HealtheMe"],
+    ["Only the owner checks the box and signs this waiver.", "Solo el dueño marca la casilla y firma esta renuncia."],
+    ["I am waiving HealtheMe coverage", "Renuncio a la cobertura HealtheMe"],
+    ["For myself and anyone I would have covered", "Para mí y para cualquier persona que hubiera cubierto"],
+    ["Check the box to waive this coverage.", "Marque la casilla para renunciar a esta cobertura."],
+    ["Type your first and last name, as you entered them on the first page.", "Escriba su nombre y apellido, como los ingresó en la primera página."],
+    ["Waiver of Redirect Health coverage", "Renuncia a la cobertura de Redirect Health"],
+    ["I am waiving the Redirect Health medical plans", "Renuncio a los planes médicos de Redirect Health"],
+    ["EverydayCARE Routine Care, Hospital and Hospital PLUS", "EverydayCARE Routine Care, Hospital y Hospital PLUS"],
+    ["Your remaining option", "Su opción restante"],
+    ["How you pay.", "Cómo paga."],
+    ["Enroll me in the Redirect Health membership", "Inscribirme en la membresía de Redirect Health"],
+    ["Available only because you waived the plans above", "Disponible solo porque renunció a los planes de arriba"],
+    ["Check the box to choose the membership.", "Marque la casilla para elegir la membresía."],
+    ["No, decline the Redirect Health plans", "No, rechazar los planes de Redirect Health"],
+    ["They cost too much, or I want something smaller and more basic.", "Cuestan demasiado, o quiero algo más pequeño y más básico."],
+    ["Because you answered yes, please choose one of these medical plans, or decline them.", "Como respondió sí, por favor elija uno de estos planes médicos, o rechácelos."],
+    ["Please choose one of these medical plans, or decline them.", "Por favor elija uno de estos planes médicos, o rechácelos."],
+    ["You declined the HealtheMe plan because of its cost. You can still get health coverage through the Redirect Health medical plans below, or decline them too.", "Usted rechazó el plan HealtheMe por su costo. Aún puede obtener cobertura de salud con los planes médicos de Redirect Health de abajo, o rechazarlos también."],
+    ["Redirect Health membership", "Membresía de Redirect Health"],
+    ["About $80 a month. The final price and full details are coming soon.", "Aproximadamente $80 al mes. El precio final y todos los detalles llegarán pronto."],
+    ["Billed to you by Redirect Health", "Facturada a usted por Redirect Health"],
+    ["A very basic plan: helps with copays, prescriptions and everyday care", "Un plan muy básico: ayuda con copagos, recetas y atención diaria"],
+    ["Similar to EverydayCARE Routine Care, but smaller and different", "Similar a EverydayCARE Routine Care, pero más pequeño y diferente"],
+    ["Full plan details coming soon", "Los detalles completos del plan llegarán pronto"],
+    ["You pay Redirect Health directly. Redirect sends you a bill each month; it is not taken out of payroll.", "Usted le paga directamente a Redirect Health. Redirect le envía una factura cada mes; no se descuenta de la nómina."],
+    ["Your S-Corp only needs to run payroll once a year to stay compliant. We confirm the date with you.", "Su S-Corp solo necesita correr la nómina una vez al año para cumplir con la ley. Confirmamos la fecha con usted."],
+    ["Lowest cost", "Menor costo"],
+    ["$0 copay virtual and in-network primary and urgent care visits (48 hour pre-authorization)", "Copago de $0 en visitas virtuales y en la red de atención primaria y urgente (autorización previa de 48 horas)"],
+    ["Pediatric care, annual physicals, well child visits, 12 chiropractic visits a year and X-rays", "Atención pediátrica, exámenes físicos anuales, visitas de niño sano, 12 visitas de quiropráctica al año y radiografías"],
+    ["$0 basic labs and mental health tele-counseling; basic prescriptions and immunizations", "Laboratorios básicos y teleconsejería de salud mental por $0; recetas básicas y vacunas"],
+    ["Specialists, advanced imaging and hospital care are not covered: Redirect helps arrange them, at your cost", "No cubre especialistas, imágenes avanzadas ni atención hospitalaria: Redirect le ayuda a coordinarlos, a su costo"],
+    ["Meets the ACA minimum essential coverage rule (Penalty A only)", "Cumple la regla de cobertura mínima esencial de la ACA (solo Penalidad A)"],
+    ["Medical plans from Redirect Health, set up as a master plan through Cornerstone PEO. Every plan includes a 24/7 medical team, $0 virtual and in-network office visits with 48 hour pre-authorization, $0 labs and mental health tele-counseling.", "Planes médicos de Redirect Health, establecidos como plan maestro por medio de Cornerstone PEO. Todos los planes incluyen un equipo médico 24/7, consultas virtuales y en la red por $0 con autorización previa de 48 horas, laboratorios por $0 y terapia de salud mental a distancia."],
+    ["I was offered the HealtheMe health plan and I am declining it because of its cost. I understand that by waiving it, I and anyone I would have covered will have no coverage under the HealtheMe plans, and that I may not be able to join them later except at open enrollment or after a qualifying life event. I understand I will be offered the Redirect Health medical plans instead. Atlas One Solutions, Cornerstone PEO and the plan's carriers and administrators are not responsible for any medical costs the HealtheMe plan would have paid.", "Se me ofreció el plan de salud HealtheMe y lo rechazo por su costo. Entiendo que al renunciar, ni yo ni las personas que hubiera cubierto tendremos cobertura bajo los planes HealtheMe, y que tal vez no pueda unirme más adelante salvo en la inscripción abierta o después de un evento de vida que califique. Entiendo que en su lugar se me ofrecerán los planes médicos de Redirect Health. Atlas One Solutions, Cornerstone PEO y las aseguradoras y administradores del plan no son responsables de ningún costo médico que el plan HealtheMe habría pagado."],
+    ["I was offered the Redirect Health medical plans (EverydayCARE Routine Care, Hospital and Hospital PLUS) through Cornerstone PEO and I am declining them because of their cost, or because I want a smaller, more basic option. I understand that by waiving them, I and anyone I would have covered will have no coverage under these plans, and that I may not be able to join them later except at open enrollment or after a qualifying life event. I understand the only health option left to me is the Redirect Health membership, a very basic option that I pay to Redirect Health directly. Atlas One Solutions, Cornerstone PEO and the plans' carriers and administrators are not responsible for any medical costs these plans would have paid.", "Se me ofrecieron los planes médicos de Redirect Health (EverydayCARE Routine Care, Hospital y Hospital PLUS) por medio de Cornerstone PEO y los rechazo por su costo, o porque quiero una opción más pequeña y más básica. Entiendo que al renunciar, ni yo ni las personas que hubiera cubierto tendremos cobertura bajo estos planes, y que tal vez no pueda unirme más adelante salvo en la inscripción abierta o después de un evento de vida que califique. Entiendo que la única opción de salud que me queda es la membresía de Redirect Health, una opción muy básica que le pago directamente a Redirect Health. Atlas One Solutions, Cornerstone PEO y las aseguradoras y administradores de los planes no son responsables de ningún costo médico que estos planes habrían pagado."],
+    ["With the membership, your S-Corp only needs to run payroll once a year to stay compliant.", "Con la membresía, su S-Corp solo necesita correr la nómina una vez al año para cumplir con la ley."],
+    ["Your membership is billed by Redirect Health, not through payroll.", "Su membresía la factura Redirect Health, no se paga por nómina."],
+    ["Once a year", "Una vez al año"],
+    ["Coverage you waived", "Cobertura a la que renunció"],
+    ["HealtheMe plan", "Plan HealtheMe"],
+    ["Redirect Health plans", "Planes de Redirect Health"],
+    ["Price", "Precio"],
+    ["How you pay", "Cómo paga"],
+    ["You waived the HealtheMe and Redirect Health plans", "Renunció a los planes HealtheMe y de Redirect Health"],
+    ["You declined the HealtheMe plan because of its cost", "Usted rechazó el plan HealtheMe por su costo"],
+    ["Health plan: Redirect Health membership, billed to you directly by Redirect Health (not through payroll).", "Plan de salud: membresía de Redirect Health, facturada directamente a usted por Redirect Health (no por nómina)."],
+    ["Health plan: not chosen yet.", "Plan de salud: aún no elegido."],
+    ["Redirect Health membership. Redirect Health bills you directly. David confirms your enrollment and start date with you.", "Membresía de Redirect Health. Redirect Health le factura directamente. David confirma con usted su inscripción y su fecha de inicio."],
+    ["Once a year, to keep your S-Corp compliant. We confirm the date with you.", "Una vez al año, para que su S-Corp cumpla con la ley. Confirmamos la fecha con usted."]
   ],
   /* Text with names, dates, states or amounts in it. Each group marked {t} is translated again through the table. */
   patterns: [
+    ["^Waived, signed by (.+)$", "Renunció, firmado por $1"],
     ['^Health plan: (.+?) \\(Redirect Health\\), (.+?), (\\$[\\d,.]+) a month\\. (.+)$', 'Plan de salud: $1 (Redirect Health), {t2}, $3 al mes. {t4}'],
     ['^Health plan: (.+?) \\(Redirect Health\\)\\. (.+)$', 'Plan de salud: $1 (Redirect Health). {t2}'],
     ['^(.+?) \\(Redirect Health\\)\\. David confirms your enrollment and start date with you\\.$', '$1 (Redirect Health). David confirma con usted su inscripción y su fecha de inicio.'],
@@ -1997,7 +2100,9 @@ window.HP_ES = {
   var P = C.program || {};
   var Q = C.questionnaire || {questions: []};
   /* 2026-11-21 (David): state first; California and Colorado, and anyone with a "yes" on the health questions, continue
-     on the PEO path with an outside plan option (site/src/outside-plan.json). PATH: healtheme | outside_state | outside_health. */
+     on the PEO path with an outside plan option (site/src/outside-plan.json). PATH: healtheme | outside_state | outside_health.
+     2026-11-30 (David): outside_cost = the owner declined HealtheMe for cost (signed waiver) and goes to the Redirect plans;
+     declining those too (signed waiver) is the only way to the Redirect Health membership. */
   var HQ = !RESUME && (SANDBOX ? (!!Q.enabled || q.get('hq') === '1') : (!!Q.enabled && Q.status === 'approved'));
   var OUT = window.HP_OUTSIDE || {chosen: '', pending: {}, options: {}};
   var EXCL = C.excludedStates || [];
@@ -2006,7 +2111,9 @@ window.HP_ES = {
   function buildSteps(){
     if (RESUME) return ['services','uploads','personal','review'];
     var s = ['start'];
-    if (PATH === 'healtheme' && HQ) s.push('health');
+    var hm = PATH === 'healtheme' || PATH === 'outside_cost';
+    if (hm && HQ) s.push('health');
+    if (hm) s.push('hmplan');      // 2026-11-30: keep the HealtheMe plan, or decline it for cost (signed waiver)
     if (PATH !== 'healtheme') s.push('outside');
     s.push('extras');   // 2026-11-23: optional dental, vision and extras, for everyone
     return s.concat(MAIN);
@@ -2275,6 +2382,7 @@ window.HP_ES = {
     var st = STATES[raw('lead.state')] || 'your state';
     $('#outsideTitle').textContent = PATH === 'outside_state' ? 'Your health plan in ' + st : 'Your health plan';
     $('#outsideIntro').textContent = PATH === 'outside_state' ? 'The HealtheMe plans are not offered in ' + st + '. You still get health coverage, through the medical plans below, and Atlas One sets up your business and payroll.'
+      : PATH === 'outside_cost' ? 'You declined the HealtheMe plan because of its cost. You can still get health coverage through the Redirect Health medical plans below, or decline them too.'
       : 'Because you answered yes to a health question, the HealtheMe plans are not available to you. You still get health coverage, through the medical plans below.';
     if (MED.length) $$('[data-outside-card] .status').forEach(function(x){ x.hidden = true; });
   }
@@ -2282,6 +2390,40 @@ window.HP_ES = {
      dental, vision and extras for everyone. All data from outside-plan.json. ---------- */
   var MED = (OUT.options && OUT.options[OUT.chosen] && OUT.options[OUT.chosen].plans) || [];
   var EX = OUT.extras || {};
+  /* 2026-11-30 (David): the Redirect Health membership (placeholder price until Redirect sends it) and the two waivers. */
+  var MEMB = OUT.membership || {};
+  var WAIVE = OUT.waivers || {};
+  var WAIVED_AT = {};
+  function declinedRedirect(){ return PATH !== 'healtheme' && raw('outside.medicalPlan') === 'decline'; }
+  function membership(){ return declinedRedirect() && raw('waive.redirect') === true && raw('membership.enroll') === true; }
+  function waiversSigned(){
+    var out = [];
+    [['healtheme', PATH === 'outside_cost'], ['redirect', declinedRedirect()]].forEach(function(w){
+      if (!w[1] || raw('waive.' + w[0]) !== true || !raw('waivesig.' + w[0])) return;
+      var t = WAIVE[w[0]] || {};
+      out.push({id: 'waive_' + w[0], coverage: t.coverage || w[0], declinedPlan: w[0] === 'healtheme' ? [PLAN.name, PLAN.networkLabel, PLAN.tierLabel].filter(Boolean).join(', ') : MED.map(function(m){ return m.name; }).join(', '),
+        reason: w[0] === 'healtheme' ? 'cost' : 'cost_or_smaller_plan', text: t.text || '', version: t.version || '', lang: LANG, textShownIn: LANG === 'es' ? 'Spanish translation of the English text' : 'English',
+        signer: 'Owner 1', typedName: raw('waivesig.' + w[0]), agreedAt: WAIVED_AT[w[0]] || nowIso(), signedAt: nowIso(), userAgent: navigator.userAgent});
+    });
+    return out;
+  }
+  function setT(sel, t){ var e = $(sel); if (e && e.getAttribute('data-en') !== t) { e.textContent = t; e.setAttribute('data-en', t); } }   // only when the English changes, so Spanish stays put
+  function renderWaivers(){
+    setT('#waiveHmText', (WAIVE.healtheme || {}).text || '');
+    setT('#waiveRdText', (WAIVE.redirect || {}).text || '');
+    setT('#memTitle', MEMB.title || 'Redirect Health membership');
+    setT('#memPrice', MEMB.priceLine || 'Price and details coming soon');
+    var ml = (MEMB.highlights || []).map(function(h){ return '<li>' + esc(h) + '</li>'; }).join('');
+    if ($('#memList').getAttribute('data-key') !== ml) { $('#memList').innerHTML = ml; $('#memList').setAttribute('data-key', ml); }
+    setT('#memBilling', MEMB.billing || '');
+    setT('#memPayroll', MEMB.payrollNote || '');
+  }
+  function renderHmPlan(){
+    if (!$('#hmPlanBox')) return;
+    var rows = [['Network', PLAN.networkLabel], ['Covered', PLAN.tierLabel], ['Monthly rate', PLAN.rate ? money(PLAN.rate) : 'On your HealtheMe quote'], ['First premium payment', (PLAN.rate ? money(PLAN.rate * (1 + (C.premium.upfrontMonths || 1))) + '. ' : '') + C.premium.line]].filter(function(r){ return r[1]; });
+    var html = '<span class="lbl">Your HealtheMe plan</span><h3>' + esc(PLAN.given ? PLAN.name : 'Not chosen yet') + '</h3><dl>' + rows.map(function(r){ return '<dt>' + esc(r[0]) + '</dt><dd>' + esc(r[1]) + '</dd>'; }).join('') + '</dl>';
+    if ($('#hmPlanBox').getAttribute('data-key') !== html) { $('#hmPlanBox').innerHTML = html; $('#hmPlanBox').setAttribute('data-key', html); }
+  }
   var TIER_ORDER = ['EE', 'ES', 'EC', 'EF'];
   function medTier(){ return PLAN.tier || raw('outside.tier') || ''; }
   function medChoice(){ var id = raw('outside.medicalPlan'); return MED.filter(function(m){ return m.id === id; })[0] || null; }
@@ -2295,10 +2437,11 @@ window.HP_ES = {
       return '<label class="choice"><input type="radio" name="outside.medicalPlan" value="' + esc(m.id) + '"' + (cur === m.id ? ' checked' : '') + '><span class="mark"></span><span><b>' + esc(m.name) + '</b>' + (m.tag ? '<span class="tag">' + esc(m.tag) + '</span>' : '') + '</span><span class="price">' + esc(price) + '</span>' +
         '<ul>' + (m.highlights || []).map(function(h){ return '<li>' + esc(h) + '</li>'; }).join('') + '</ul></label>';
     }).join('');
+    mh += '<label class="choice decline"><input type="radio" name="outside.medicalPlan" value="decline"' + (cur === 'decline' ? ' checked' : '') + '><span class="mark"></span><span><b>No, decline the Redirect Health plans</b><span class="d">They cost too much, or I want something smaller and more basic.</span></span></label>';
     if ($('#medPlans').getAttribute('data-key') !== mh.replace(/ checked/g, '')) { $('#medPlans').innerHTML = mh; $('#medPlans').setAttribute('data-key', mh.replace(/ checked/g, '')); }
     var ch = OUT.options && OUT.options[OUT.chosen];
     $('#medNotes').innerHTML = ((ch && ch.notes) || []).map(function(n){ return '<li>' + esc(n) + '</li>'; }).join('');
-    $('#medPlanLegend').textContent = FLAGGED || PATH === 'outside_health' ? 'Because you answered yes, please choose one of these medical plans.' : 'Please choose one of these medical plans.';
+    $('#medPlanLegend').textContent = FLAGGED || PATH === 'outside_health' ? 'Because you answered yes, please choose one of these medical plans, or decline them.' : 'Please choose one of these medical plans, or decline them.';
   }
   function dentalArea(){ var st = raw('company.address.state') || raw('lead.state'); var a = ''; Object.keys(EX.dentalAreas || {}).forEach(function(k){ if (EX.dentalAreas[k].indexOf(st) >= 0) a = k; }); return a || '4'; }
   function dentalLevel(t){ return {EE: 0, ES: 1, EC: 2, EF: 2}[t] || 0; }
@@ -2354,6 +2497,7 @@ window.HP_ES = {
       else if (!RESUME) { $('#planName').textContent = 'Not chosen yet'; $('#planMeta').textContent = ''; $('#noPlan').hidden = false; }
     }
     $('#premiumLine').textContent = out || !PLAN.given ? '' : premiumText();
+    if (out && declinedRedirect()) { $('#planName').textContent = membership() ? (MEMB.title || 'Redirect Health membership') : 'Not chosen yet'; $('#planMeta').textContent = membership() ? (MEMB.cardLine || '') : ''; }
   }
   function setPath(p){
     if (PATH === p) return;
@@ -2416,6 +2560,11 @@ window.HP_ES = {
     money: function(v){ return v === '' || (!isNaN(+v) && +v >= 0); },
     int: function(v){ return /^\d{1,3}$/.test(v); },
     pct: function(v){ var n = +v; return n > 0 && n <= 100; },
+    siglead: function(v){
+      var nm = function(s){ return String(s).toLowerCase().replace(/[^a-z]/g, ''); };
+      var f = nm(raw('lead.firstName')), l = nm(raw('lead.lastName')), s = nm(v);
+      return !!s && !!f && !!l && s.indexOf(f) === 0 && s.slice(-l.length) === l;
+    },
     sigmatch: function(v){
       var nm = function(s){ return String(s).toLowerCase().replace(/[^a-z]/g, ''); };
       var f = nm(raw('owners.0.firstName')), l = nm(raw('owners.0.lastName')), s = nm(v);
@@ -2565,6 +2714,7 @@ window.HP_ES = {
   function serviceLines(){
     var o = outsideInfo();
     var first = PATH === 'healtheme' ? 'HealtheMe health plan: ' + ([PLAN.name, PLAN.networkLabel, PLAN.tierLabel].filter(Boolean).join(', ') || 'chosen with your broker') + '. ' + C.premium.line
+      : declinedRedirect() ? (membership() ? 'Health plan: ' + (MEMB.title || 'Redirect Health membership') + ', billed to you directly by Redirect Health (not through payroll).' : 'Health plan: not chosen yet.')
       : (medChoice() ? 'Health plan: ' + medChoice().name + ' (Redirect Health)' + (medTier() ? ', ' + (C.tiers[medTier()] || '') + ', ' + money(medChoice().monthly[medTier()]) + ' a month' : '') + '. ' + (o.premiumSetup || '')
         : 'Health plan: outside plan option (' + (o.chosen ? o.title : 'plan to be chosen') + '). ' + (o.premiumSetup || ''));
     var out = [first.trim(), 'Payroll: you as the owner on payroll, ' + (payCycleLabel() || 'pay cycle to confirm') + '. ' + C.prices.payroll.price + '.'];
@@ -2628,6 +2778,16 @@ window.HP_ES = {
   function refresh(){
     var ls = raw('lead.state'), lx = !!ls && EXCL.indexOf(ls) >= 0;
     $('#startOutside').hidden = !lx; if (lx) $('#startOutsideTitle').textContent = 'The HealtheMe plans are not offered in ' + STATES[ls];
+    $('#hqHeads').hidden = !HQ || lx || RESUME;
+    renderHmPlan(); renderWaivers();
+    // 2026-11-30 (David): the membership is billed by Redirect Health, so the S-Corp runs payroll once a year.
+    var mem = membership(), pcs = $('#payCycle');
+    if (pcs.getAttribute('data-mem') !== String(mem)) { pcs.innerHTML = mem ? '<option value="Annual" selected>Once a year</option>' : '<option value="Monthly" selected>Monthly, on the 15th</option>'; pcs.setAttribute('data-mem', String(mem)); }
+    setT('#payIntro', mem ? 'With the membership, your S-Corp only needs to run payroll once a year to stay compliant.' : 'This plan runs payroll every month, on the 15th, for everyone.');
+    setT('#payHint', mem ? 'Your membership is billed by Redirect Health, not through payroll.' : 'Monthly payroll is how your health premium is paid. It is the same for every owner on the plan.');
+    $('#lawPremium').hidden = mem;
+    var pco = $('#grossBasis option[value="per_check"]'); if (pco) { pco.hidden = mem; pco.disabled = mem; if (mem && $('#grossBasis').value === 'per_check') $('#grossBasis').value = 'per_year'; }
+    if (STEPS[idx] === 'outside') renderPlanCard();
     var cs = raw('company.currentSetup'), by = raw('company.setupBy');
     $('#entityStatus').value = entityFrom(cs, by) || (RESUME ? $('#entityStatus').value : '');
     var es = raw('company.entityStatus');
@@ -2781,10 +2941,13 @@ window.HP_ES = {
       send('started').catch(function(){}).then(function(){ nb.disabled = false; show(idx + 1); });
       return;
     }
+    if (STEPS[idx] === 'hmplan') { setPath(raw('hm.choice') === 'decline' ? 'outside_cost' : 'healtheme'); show(STEPS.indexOf('hmplan') + 1); return; }
     if (STEPS[idx] === 'review') { finish('complete'); return; }
     show(idx + 1);
   });
   $('#back').addEventListener('click', function(){ show(idx - 1); });
+  form.addEventListener('change', function(e){ var m = /^waive\.(.+)$/.exec(e.target.name || ''); if (m) WAIVED_AT[m[1]] = e.target.checked ? nowIso() : ''; });
+  $$('[data-assist-only]').forEach(function(x){ x.hidden = !ASSIST; });
   /* Leaving the start step: copy the basics into Owner 1 and the tax state (only where empty), then pick the path. */
   function leaveStart(){
     [['lead.firstName','#o1First'],['lead.lastName','#o1Last'],['lead.email','#o1Email'],['lead.phone','#o1Phone']].forEach(function(p){ var t = $(p[1]); if (t && !t.value) t.value = raw(p[0]); });
@@ -2854,6 +3017,8 @@ window.HP_ES = {
     var stL = {yes:'Set up', no:'Not set up, open one for me', maybe:'Maybe, please check'};
     if (PATH === 'healtheme') sections.push(['Your HealtheMe plan', null, [['Plan', d.plan.planName || 'Not chosen yet'], ['Network', d.plan.networkLabel], ['Covered', d.plan.tierLabel], ['Monthly rate', d.plan.monthlyRate ? money(d.plan.monthlyRate) : 'On your HealtheMe quote'], ['First premium payment', (d.plan.monthlyRate ? money(d.plan.monthlyRate * (1 + (C.premium.upfrontMonths || 1))) + '. ' : '') + C.premium.line], ['Expected start', longDate(d.plan.effectiveDate)], ['Platform', d.platform.name || 'Chosen by David']]]);
     else { var oi = outsideInfo(), mc = medChoice(); sections.push(['Your health plan', 'outside', [['Plan', mc ? mc.name + ' (Redirect Health)' : 'Outside plan option: ' + (oi.chosen ? oi.title : 'plan to be chosen')], ['Covered', C.tiers[medTier()] || ''], ['Monthly premium', mc && medTier() ? money(mc.monthly[medTier()]) : ''], ['Premium', oi.premiumSetup], ['Why', PATH === 'outside_state' ? 'The HealtheMe plans are not offered in ' + (STATES[raw('lead.state')] || 'your state') : 'Not eligible for the HealtheMe plans'], ['Expected start', longDate(d.plan.effectiveDate)], ['Platform', d.platform.name || 'Chosen by David']]]); }
+    if (declinedRedirect()) sections[0][2] = [['Plan', membership() ? (MEMB.title || 'Redirect Health membership') : 'Not chosen yet'], ['Covered', C.tiers[medTier()] || ''], ['Price', MEMB.priceLine || ''], ['How you pay', MEMB.billing || ''], ['Why', 'You waived the HealtheMe and Redirect Health plans'], ['Expected start', longDate(d.plan.effectiveDate)], ['Platform', d.platform.name || 'Chosen by David']];
+    else if (PATH === 'outside_cost') sections[0][2].forEach(function(r){ if (r[0] === 'Why') r[1] = 'You declined the HealtheMe plan because of its cost'; });
     var xr = extrasPicked();
     sections.push(['Dental, vision and more', 'extras', [['Chosen', xr.items.map(function(x){ return x.name; }).concat(xr.byAge.map(function(x){ return x.name; }), xr.free.map(function(x){ return x.name; })).join(', ') || 'None'], ['Extras total', money(xr.total) + ' a month']]]);
     if (!RESUME) {
@@ -2867,7 +3032,9 @@ window.HP_ES = {
     sections.push(['ID, voided checks and bank', 'uploads', [['Photo ID', FILES.photoId ? 'Added' : 'Missing'], ['Business account', (d.company.bank.name || '') + ' ' + mask(d.company.bank.account) + (FILES.checkBusiness ? ', voided check added' : '')], ['Personal account', d.directDeposit.mode === 'deposit' ? (d.directDeposit.accounts[0].bankName + ' ' + mask(d.directDeposit.accounts[0].account) + (FILES.checkPersonal ? ', voided check added' : '')) : 'No direct deposit']]]);
     var fsL = {single:'Single or Married filing separately', mfj:'Married filing jointly or Qualifying surviving spouse', hoh:'Head of household'}[d.w4.filingStatus];
     sections.push(['W-4 and I-9', 'personal', [['SSN', mask(d.owner.ssn)], ['Home address', fmtAddr(d.owner.homeAddress)], ['Filing status', fsL], ['Two jobs box', d.w4.multipleJobs ? 'Checked' : 'No'], ['Step 3 total', money0(d.w4.step3Total)], ['Extra withholding (4c)', money(d.w4.extraWithholding)], ['State', d.stateW4.noIncomeTax ? 'No state income tax' : label('#stFiling')], ['I-9 status', {citizen:'U.S. citizen', national:'Noncitizen national', lpr:'Lawful permanent resident', alien:'Noncitizen authorized to work'}[d.i9.status] || ''], ['Signed', [d.w4.signedName ? 'W-4' : '', d.i9.signedName ? 'I-9 Section 1' : ''].filter(Boolean).join(' and ')]]]);
-    if (HQ && (PATH === 'healtheme' || FLAGGED)) sections.splice(1, 0, ['Health questions', null, [['Your answers', FLAGGED ? 'Kept private in our secure system. Outside plan option' : 'All No. Not kept anywhere']]]);
+    var wv = waiversSigned();
+    if (wv.length) sections.splice(1, 0, ['Coverage you waived', wv[wv.length - 1].id === 'waive_redirect' ? 'outside' : 'hmplan', wv.map(function(w){ return [w.id === 'waive_healtheme' ? 'HealtheMe plan' : 'Redirect Health plans', 'Waived, signed by ' + w.typedName]; })]);
+    if (HQ && (PATH === 'healtheme' || PATH === 'outside_cost' || FLAGGED)) sections.splice(1, 0, ['Health questions', null, [['Your answers', FLAGGED ? 'Kept private in our secure system. Outside plan option' : 'All No. Not kept anywhere']]]);
     $('#reviewBox').innerHTML = sections.map(function(s){
       var btn = s[1] ? '<button type="button" data-goto="' + s[1] + '">Edit</button>' : (s[0] === 'Your HealtheMe plan' ? '<a href="' + esc(C.planSite.plansUrl) + '" target="_top" rel="noopener" data-plan-link>Change plan</a>' : '');
       return '<div class="card"><h3>' + s[0] + ' ' + btn + '</h3><dl>' + s[2].map(function(r){ return '<dt>' + esc(r[0]) + '</dt><dd>' + esc(r[1] || 'Not given') + '</dd>'; }).join('') + '</dl></div>';
@@ -2893,6 +3060,9 @@ window.HP_ES = {
     tags.push(fi.flow === 'same_sitting' ? 'hp-flow-same-sitting' : 'hp-flow-david-review');
     if (LANG === 'es') tags.push('language-es');
     if (PATH !== 'healtheme') tags.push('hp-outside-plan');
+    if (PATH === 'outside_cost') tags.push('hp-waived-healtheme');
+    if (declinedRedirect()) tags.push('hp-waived-redirect');
+    if (membership()) tags.push('hp-membership');
     else if (!PLAN.given) tags.push('hp-plan-missing'); else if (!PLAN.recognized) tags.push('hp-plan-check');
     if (es !== 'yes' && es) tags.push('hp-formation');
     if (opt.length) tags.push('hp-extra-services');
@@ -2910,10 +3080,12 @@ window.HP_ES = {
       peo: {key: PEO_KEY || 'unassigned', name: PE ? PE.name : '', assigned: !!PE, line: PE ? PE.line : P.neutralLine},
       platform: {key: PLAT_KEY || 'unassigned', name: PLAT ? PLAT.name : '', kind: PLAT ? PLAT.kind : '', fromLink: !!PLAT},
       plan: {source: 'link', given: PLAN.given, recognized: PLAN.recognized, planId: PLAN.id, planRaw: PLAN.raw, planName: PLAN.name, network: PLAN.network, networkLabel: PLAN.networkLabel, tier: PLAN.tier, tierLabel: PLAN.tierLabel, hsa: PLAN.hsa, monthlyRate: PLAN.rate, effectiveDate: start, setupChoice: setup},
-      health: {questionnaire: FLAGGED ? 'stopped' : (HQ && PATH === 'healtheme' ? 'answered' : 'not_asked'), questionnaireVersion: HQ ? Q.version : '', path: PATH, state: raw('lead.state'), flagged: FLAGGED, answersIncluded: false, answersTo: FLAGGED ? 'secure_store_only' : 'not_kept'},
-      outsidePlan: PATH === 'healtheme' ? null : {status: OUT.chosen ? 'chosen' : 'to_be_chosen', option: OUT.chosen || ''},
+      health: {questionnaire: FLAGGED ? 'stopped' : (HQ && (PATH === 'healtheme' || PATH === 'outside_cost') ? 'answered' : 'not_asked'), questionnaireVersion: HQ ? Q.version : '', path: PATH, state: raw('lead.state'), flagged: FLAGGED, answersIncluded: false, answersTo: FLAGGED ? 'secure_store_only' : 'not_kept'},
+      outsidePlan: PATH === 'healtheme' ? null : {status: OUT.chosen ? 'chosen' : 'to_be_chosen', option: OUT.chosen || '', why: {outside_state: 'state', outside_health: 'health_answers', outside_cost: 'declined_healtheme_cost'}[PATH] || ''},
+      waivers: waiversSigned(),
       benefits: (function(){ var mc = medChoice(), t = medTier(), x = extrasPicked();
         return {medical: PATH !== 'healtheme' && mc ? {source: 'redirect_cobalt', planId: mc.id, name: mc.name, tier: t, monthly: t ? mc.monthly[t] : null} : null,
+          membership: membership() ? {source: 'redirect_membership', name: MEMB.title || 'Redirect Health membership', tier: t, monthly: MEMB.monthly || null, approxMonthly: MEMB.approxMonthly || null, priceStatus: MEMB.status || 'placeholder', billedBy: 'redirect_health_direct', payroll: 'once_a_year'} : null,
           extras: {coverage: x.coverage, dentalArea: x.area, items: x.items, byAge: x.byAge, free: x.free, monthlyTotal: x.total}}; })(),
       company: {
         entityStatus: es, hasEntity: es === 'yes' ? 'yes' : 'no', taxFilingState: raw('company.taxFilingState'),
@@ -3017,8 +3189,10 @@ window.HP_ES = {
       if (event !== 'handoff' && raw('company.entityStatus') === 'form_for_me') items.splice(1, 0, '<b>Your company.</b> We start forming your company and S-Corp election, and email you if we need anything.');
       if (event !== 'handoff' && raw('company.entityStatus') === 'convert') items.splice(1, 0, '<b>Your S-Corp.</b> We file the S-Corp election for your LLC, and email you if we need anything.');
       if (event !== 'handoff' && PATH !== 'healtheme' && medChoice()) items = items.map(function(x){ return x.indexOf('<b>Your health plan.</b>') === 0 ? '<b>Your health plan.</b> ' + esc(medChoice().name) + ' (Redirect Health). David confirms your enrollment and start date with you.' : x; });
-      // David 2026-11-24: payroll runs monthly on the 15th (was the 1st).
-      if (event !== 'handoff') items.push('<b>Payroll.</b> Monthly, on the ' + ordinal(C.payrollDay || 15) + ', starting the month your plan starts. When the ' + ordinal(C.payrollDay || 15) + ' is a weekend or bank holiday, payroll runs the business day before.');
+      if (event !== 'handoff' && membership()) items = items.map(function(x){ return x.indexOf('<b>Your health plan.</b>') === 0 ? '<b>Your health plan.</b> Redirect Health membership. Redirect Health bills you directly. David confirms your enrollment and start date with you.' : x; });
+      // David 2026-11-24: payroll runs monthly on the 15th (was the 1st). 2026-11-30: once a year with the membership.
+      if (event !== 'handoff' && membership()) items.push('<b>Payroll.</b> Once a year, to keep your S-Corp compliant. We confirm the date with you.');
+      else if (event !== 'handoff') items.push('<b>Payroll.</b> Monthly, on the ' + ordinal(C.payrollDay || 15) + ', starting the month your plan starts. When the ' + ordinal(C.payrollDay || 15) + ' is a weekend or bank holiday, payroll runs the business day before.');
       $('#doneList').innerHTML = items.map(function(x){ return '<li>' + x + '</li>'; }).join('');
       if (res && res.receiptId) { $('#receiptLine').hidden = false; $('#receiptLine').textContent = 'Your receipt number: ' + res.receiptId; }
       if (res && res.preview) $('#sandboxOut').hidden = false;
