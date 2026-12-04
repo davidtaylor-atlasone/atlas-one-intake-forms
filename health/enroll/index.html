@@ -630,12 +630,12 @@ html[lang="es"] .es-only{display:block}
     <h1>Payroll information</h1>
     <p class="intro" id="payIntro">This plan runs payroll every month, on the 15th, for everyone.</p>
     <div class="row">
-      <div class="c6"><label class="f" for="payCycle">Pay cycle</label><select id="payCycle" name="payroll.payCycle" data-req><option value="Monthly" selected>Monthly, on the 15th</option></select><div class="hint" id="payHint">Monthly payroll is how your health premium is paid. It is the same for every owner on the plan.</div><div class="errmsg">Choose how often.</div></div>
+      <div class="c6"><label class="f" for="payCycle">Pay cycle</label><select id="payCycle" name="payroll.payCycle" data-req><option value="Monthly" selected>Monthly, on the 15th</option></select><div class="hint" id="payHint">Monthly payroll is how your business pays your health premium. Nothing is taken out of your pay. It is the same for every owner on the plan.</div><div class="errmsg">Choose how often.</div></div>
     </div>
     <div class="law">
       <b>Your owner pay, the simple way.</b>
       <p style="margin:6px 0 0">By law, every S-Corp must run W-2 payroll for the owner at least once a year to stay compliant. We can do that as a net zero check: a paper trail that records part of what you already took as an owner's draw (also called a member's draw or distribution) as your wages. No paycheck is deposited. The payroll taxes on those wages are drafted from your business account and filed for you.</p>
-      <p style="margin:6px 0 0" id="lawPremium">The two work together: monthly payroll pays your health premium, and the net zero check is how we record your owner pay.</p>
+      <p style="margin:6px 0 0" id="lawPremium">The two work together. Your business pays your health premium through the monthly payroll. It is never taken out of your pay, and no Social Security, Medicare or federal unemployment tax applies to it. It shows on your W-2 as income, which you can usually deduct on your personal return. The net zero check is how we record your owner pay.</p>
     </div>
     <fieldset>
       <legend>Your owner wages for the year</legend>
@@ -644,6 +644,7 @@ html[lang="es"] .es-only{display:block}
         <div class="c6"><label class="f" for="grossBasis">That amount is</label><select id="grossBasis" name="payroll.grossBasis" data-req><option value="per_year">For the whole year</option><option value="per_check">For each monthly paycheck</option></select></div>
       </div>
       <div class="calc" id="grossCalc"><span>That is</span><span>$0.00 a year</span></div>
+      <p class="hint" id="premWage">Set your wages for the year at least as high as your health premiums for the year, so you can deduct all of them on your personal return. Your tax professional confirms the amount.</p>
       <p class="hint" id="scorpHint">S-Corp owners need a reasonable salary for the work they do. Leave your best guess and we confirm it with you before your first payroll.</p>
     </fieldset>
     <fieldset>
@@ -1861,10 +1862,11 @@ window.HP_ES = {
     ["This plan runs payroll every month, on the 15th, for everyone.", "Este plan corre la nómina cada mes, el día 15, para todos."],
     ["Monthly, on the 15th", "Mensual, el día 15"],
     ["monthly, on the 15th", "mensual, el día 15"],
-    ["Monthly payroll is how your health premium is paid. It is the same for every owner on the plan.", "La nómina mensual es la forma de pagar su prima de salud. Es igual para todos los dueños del plan."],
+    ["Monthly payroll is how your business pays your health premium. Nothing is taken out of your pay. It is the same for every owner on the plan.", "La nómina mensual es la forma en que su negocio paga su prima de salud. No se descuenta nada de su pago. Es igual para todos los dueños del plan."],
     ["Your owner pay, the simple way.", "Su pago como dueño, de la forma sencilla."],
     ["By law, every S-Corp must run W-2 payroll for the owner at least once a year to stay compliant. We can do that as a net zero check: a paper trail that records part of what you already took as an owner's draw (also called a member's draw or distribution) as your wages. No paycheck is deposited. The payroll taxes on those wages are drafted from your business account and filed for you.", "Por ley, toda S-Corp debe correr una nómina W-2 para el dueño al menos una vez al año para cumplir con las reglas. Podemos hacerlo con un cheque neto cero: un registro que anota como salario parte de lo que usted ya retiró como dueño (también llamado retiro del socio o distribución). No se deposita ningún cheque. Los impuestos de nómina sobre ese salario se debitan de la cuenta de su negocio y se declaran por usted."],
-    ["The two work together: monthly payroll pays your health premium, and the net zero check is how we record your owner pay.", "Las dos cosas van juntas: la nómina mensual paga su prima de salud, y el cheque neto cero es como registramos su pago como dueño."],
+    ["The two work together. Your business pays your health premium through the monthly payroll. It is never taken out of your pay, and no Social Security, Medicare or federal unemployment tax applies to it. It shows on your W-2 as income, which you can usually deduct on your personal return. The net zero check is how we record your owner pay.", "Las dos cosas van juntas. Su negocio paga su prima de salud a través de la nómina mensual. Nunca se descuenta de su pago, y no se aplica el impuesto del Seguro Social, de Medicare ni el impuesto federal de desempleo. Aparece en su W-2 como ingreso, que por lo general puede deducir en su declaración personal. El cheque neto cero es como registramos su pago como dueño."],
+    ["Set your wages for the year at least as high as your health premiums for the year, so you can deduct all of them on your personal return. Your tax professional confirms the amount.", "Fije su salario del año por lo menos igual a sus primas de salud del año, para que pueda deducirlas todas en su declaración personal. Su profesional de impuestos confirma la cantidad."],
     ["Your owner wages for the year", "Su salario de dueño para el año"],
     ["Enter an amount. Not sure? Enter your best guess and we confirm it with you.", "Escriba una cantidad. ¿No está seguro? Escriba su mejor estimado y lo confirmamos con usted."],
     ["For each monthly paycheck", "Por cada cheque mensual"],
@@ -2784,8 +2786,8 @@ window.HP_ES = {
     var mem = membership(), pcs = $('#payCycle');
     if (pcs.getAttribute('data-mem') !== String(mem)) { pcs.innerHTML = mem ? '<option value="Annual" selected>Once a year</option>' : '<option value="Monthly" selected>Monthly, on the 15th</option>'; pcs.setAttribute('data-mem', String(mem)); }
     setT('#payIntro', mem ? 'With the membership, your S-Corp only needs to run payroll once a year to stay compliant.' : 'This plan runs payroll every month, on the 15th, for everyone.');
-    setT('#payHint', mem ? 'Your membership is billed by Redirect Health, not through payroll.' : 'Monthly payroll is how your health premium is paid. It is the same for every owner on the plan.');
-    $('#lawPremium').hidden = mem;
+    setT('#payHint', mem ? 'Your membership is billed by Redirect Health, not through payroll.' : 'Monthly payroll is how your business pays your health premium. Nothing is taken out of your pay. It is the same for every owner on the plan.');
+    $('#lawPremium').hidden = mem; $('#premWage').hidden = mem; // 2026-12-04: company paid premium, wages at least the premiums
     var pco = $('#grossBasis option[value="per_check"]'); if (pco) { pco.hidden = mem; pco.disabled = mem; if (mem && $('#grossBasis').value === 'per_check') $('#grossBasis').value = 'per_year'; }
     if (STEPS[idx] === 'outside') renderPlanCard();
     var cs = raw('company.currentSetup'), by = raw('company.setupBy');
