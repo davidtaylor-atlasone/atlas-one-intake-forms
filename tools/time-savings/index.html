@@ -205,14 +205,16 @@ render();
 </script>
 <script>
 var WEBHOOK="https://services.leadconnectorhq.com/hooks/AzTPxnK2vSUj19jYoDmR/webhook-trigger/d96dfd5e-3f02-4472-baa4-d1a691f1e51d";
-/* Send that proves itself (2026-12-07): the page says sent only when the CRM answers OK. If the post fails
+/* Send that proves itself (2026-12-07): the page says sent only when the CRM answers OK
+   (it answers HTTP 200 even when it rejects the body, so the answer text is read too). If the post fails
    or takes over 15 seconds, the prospect sees it, can try again, and gets a prefilled email as the fallback. */
 var A1_MAIL="contact@AtlasOneSolutions.com";
 function a1Post(payload,ok,fail){
   var done=false,t=setTimeout(function(){fin(fail);},15000);
   function fin(f){if(done)return;done=true;clearTimeout(t);f();}
   try{fetch(WEBHOOK,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)})
-    .then(function(r){if(!r.ok)throw new Error(r.status);fin(ok);}).catch(function(){fin(fail);});}catch(e){fin(fail);}
+    .then(function(r){if(!r.ok)throw new Error(r.status);return r.text();})
+    .then(function(t){var j=null;try{j=JSON.parse(t);}catch(e){}if(j&&/^\s*error/i.test(String(j.status||'')))throw new Error('rejected');fin(ok);}).catch(function(){fin(fail);});}catch(e){fin(fail);}
 }
 function a1Fail(box,payload){
   var body="Name: "+((payload.first_name||"")+" "+(payload.last_name||"")).trim()+"\nCompany: "+(payload.company||"")+"\nEmail: "+(payload.email||"")+"\nPhone: "+(payload.phone||"")+"\n\n"+String(payload.atlas_results_text||"");
