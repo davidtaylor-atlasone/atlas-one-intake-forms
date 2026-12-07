@@ -105,7 +105,8 @@ input:focus{outline:none;border-color:var(--peri)}
     </div>
     <div class="nav" style="justify-content:flex-start;flex-wrap:wrap"><button class="btn" id="send" onclick="send()">Save my results</button><button class="btn link" onclick="restart()">Start over</button></div>
     <div class="ok" id="sent" style="display:none">Saved. David will have these scores in front of him before your call.</div>
-    <div class="ok" id="needone" style="display:none">Add an email or a phone number so we know where to attach the results.</div>
+    <div class="ok fail" id="sendfail" role="alert" style="display:none;border:2px solid var(--navy)"><strong>This did not send.</strong> Your answers are still on this page. Press Try again, or <a class="a1mail" href="#">email your results to us</a> (your email opens with everything filled in), or call 380 225 5217.</div>
+  <div class="ok" id="needone" style="display:none">Add an email or a phone number so we know where to attach the results.</div>
   </div>
 </section>
 
@@ -113,6 +114,21 @@ input:focus{outline:none;border-color:var(--peri)}
 </div>
 <script>
 var WEBHOOK="https://services.leadconnectorhq.com/hooks/AzTPxnK2vSUj19jYoDmR/webhook-trigger/d96dfd5e-3f02-4472-baa4-d1a691f1e51d";
+/* Send that proves itself (2026-12-07): the page says sent only when the CRM answers OK. If the post fails
+   or takes over 15 seconds, the prospect sees it, can try again, and gets a prefilled email as the fallback. */
+var A1_MAIL="contact@AtlasOneSolutions.com";
+function a1Post(payload,ok,fail){
+  var done=false,t=setTimeout(function(){fin(fail);},15000);
+  function fin(f){if(done)return;done=true;clearTimeout(t);f();}
+  try{fetch(WEBHOOK,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)})
+    .then(function(r){if(!r.ok)throw new Error(r.status);fin(ok);}).catch(function(){fin(fail);});}catch(e){fin(fail);}
+}
+function a1Fail(box,payload){
+  var body="Name: "+((payload.first_name||"")+" "+(payload.last_name||"")).trim()+"\nCompany: "+(payload.company||"")+"\nEmail: "+(payload.email||"")+"\nPhone: "+(payload.phone||"")+"\n\n"+String(payload.atlas_results_text||"");
+  var a=box.querySelector("a.a1mail");
+  if(a)a.href="mailto:"+A1_MAIL+"?subject="+encodeURIComponent("My results: "+(payload.atlas_tool||"Atlas One"))+"&body="+encodeURIComponent(body.slice(0,1800));
+}
+
 var BOOK="https://api.leadconnectorhq.com/widget/groups/book-david";
 /* Each option: label, [time, money, risk] points lost, and the leak sentence used if it is one of the three worst. */
 var Q=[
@@ -226,9 +242,10 @@ function send(){
     score_time:R.s[0],score_money:R.s[1],score_risk:R.s[2],
     leak_1:R.leaks[0]?R.leaks[0].s:"",leak_2:R.leaks[1]?R.leaks[1].s:"",leak_3:R.leaks[2]?R.leaks[2].s:""};
   Q.forEach(function(q,i){payload['sa_'+q.k]=q.o[ans[i]][0];});
-  try{fetch(WEBHOOK,{method:"POST",mode:"no-cors",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});}catch(err){}
-  document.getElementById('send').disabled=true;
-  document.getElementById('sent').style.display='block';
+  var sb=document.getElementById('send'), sf=document.getElementById('sendfail');
+  sb.disabled=true; sb.textContent="Saving"; sf.style.display='none';
+  a1Post(payload,function(){sb.textContent="Saved"; document.getElementById('sent').style.display='block';},
+    function(){sb.disabled=false; sb.textContent="Try again"; a1Fail(sf,payload); sf.style.display='block';});
 }
 
 /* Prefill from the website audit form (added 2026-10-09). The thank you page links here with

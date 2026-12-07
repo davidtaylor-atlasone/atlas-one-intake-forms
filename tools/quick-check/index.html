@@ -102,6 +102,7 @@ h2:focus,h1:focus{outline:none}
 .msg{margin-top:14px;padding:12px 14px;border-radius:10px;font-size:15.5px}
 .msg.warn{border:2px solid var(--navy);background:var(--off)}
 .msg.warn::before{content:"Check this: ";font-weight:700}
+#sendfail.msg.warn::before{content:none}
 .msg.done{background:var(--navy);color:var(--off)}
 .msg.done a{color:var(--off);font-weight:700}
 .privacy{margin-top:10px;font-size:13.5px;color:var(--mut)}
@@ -292,6 +293,7 @@ html:not(#a1x) [data-a1pg]{height:auto!important;min-height:var(--a1pg-h)!import
     </div>
     <div style="margin-top:18px"><button class="btn wide" type="submit" id="send">Send my results and pick a time</button></div>
     <div class="msg warn" id="needmore" hidden role="alert"></div>
+    <div class="msg warn" id="sendfail" hidden role="alert"><strong>This did not send.</strong> Your answers are still on this page. Press Try again, or <a class="a1mail" href="#">email your results to us</a> (your email opens with everything filled in), or call 380 225 5217.</div>
     <div class="msg done" id="sent" hidden role="status">Sent. Your answers are on your file. If the booking page did not open, <a id="book2" href="#" target="_blank" rel="noopener">pick a time here</a>.</div>
     <p class="privacy">We only use this to send your results and set up your audit. Never sold, never shared.</p>
   </form>
@@ -309,6 +311,21 @@ html:not(#a1x) [data-a1pg]{height:auto!important;min-height:var(--a1pg-h)!import
 'use strict';
 /* Same GoHighLevel inbound webhook as tools/time-savings and tools/self-assessment ("Atlas One Tool Results Capture"). */
 var WEBHOOK="https://services.leadconnectorhq.com/hooks/AzTPxnK2vSUj19jYoDmR/webhook-trigger/d96dfd5e-3f02-4472-baa4-d1a691f1e51d";
+/* Send that proves itself (2026-12-07): the page says sent only when the CRM answers OK. If the post fails
+   or takes over 15 seconds, the prospect sees it, can try again, and gets a prefilled email as the fallback. */
+var A1_MAIL="contact@AtlasOneSolutions.com";
+function a1Post(payload,ok,fail){
+  var done=false,t=setTimeout(function(){fin(fail);},15000);
+  function fin(f){if(done)return;done=true;clearTimeout(t);f();}
+  try{fetch(WEBHOOK,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)})
+    .then(function(r){if(!r.ok)throw new Error(r.status);fin(ok);}).catch(function(){fin(fail);});}catch(e){fin(fail);}
+}
+function a1Fail(box,payload){
+  var body="Name: "+((payload.first_name||"")+" "+(payload.last_name||"")).trim()+"\nCompany: "+(payload.company||"")+"\nEmail: "+(payload.email||"")+"\nPhone: "+(payload.phone||"")+"\n\n"+String(payload.atlas_results_text||"");
+  var a=box.querySelector("a.a1mail");
+  if(a)a.href="mailto:"+A1_MAIL+"?subject="+encodeURIComponent("My results: "+(payload.atlas_tool||"Atlas One"))+"&body="+encodeURIComponent(body.slice(0,1800));
+}
+
 /* Booking page per sender, copied from Master Kit _INTERNAL people.json by build_quick_check.py. ?rep=<slug> picks one; default is the first. */
 var REPS={"david": "https://api.leadconnectorhq.com/widget/groups/book-david", "tiffany": "https://api.leadconnectorhq.com/widget/groups/book-tiffany", "hadlee": "https://api.leadconnectorhq.com/widget/groups/book-hadlee", "charity": "https://api.leadconnectorhq.com/widget/groups/book-charity"};
 var DEFAULT_REP="david";
@@ -489,9 +506,10 @@ $('sendform').addEventListener('submit',function(e){
     atlas_results_text:resultsText(company),atlas_source_url:cleanUrl(),atlas_generated_at:new Date().toISOString(),
     atlas_rep:rep,qc_hours_low:R.hLo,qc_hours_high:R.hHi,qc_money_low:R.mLo,qc_money_high:R.mHi,qc_biggest_leak:LEAK_NAME[R.leak]};
   Q.forEach(function(q){var o=q.o.filter(function(x){return x[1]===A[q.k];})[0];payload['qc_'+q.k]=o?o[0]:'';});
-  try{fetch(WEBHOOK,{method:"POST",mode:"no-cors",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)}).catch(function(){});}catch(err){}
-  $('send').disabled=true; $('sent').hidden=false;
+  var sb=$('send'); sb.disabled=true; sb.textContent="Sending your results"; $('sendfail').hidden=true; $('sent').hidden=true;
   try{window.open(BOOK,'_blank','noopener');}catch(err){}
+  a1Post(payload,function(){sb.textContent="Sent"; $('sent').hidden=false;},
+    function(){sb.disabled=false; sb.textContent="Try again"; a1Fail($('sendfail'),payload); $('sendfail').hidden=false;});
 });
 })();
 </script><!-- a1-screenshare:start v1 -->
