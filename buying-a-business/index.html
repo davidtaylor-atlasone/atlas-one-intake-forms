@@ -216,12 +216,13 @@ function fieldErrors(f){const out=[];const t=f.type;
   keys.forEach(k=>f.sub.forEach(sf=>{if(t==="per_state"&&CFG.noWageTax.includes(k)&&/^wh_/.test(sf.id))return;const m=check(sf,(st[k]||{})[sf.id]);if(m!==true)out.push({msg:m,sel:`[data-fid=${f.id}] [data-row="${k}"] [data-sub=${sf.id}]`})}));return out}
  const m=check(f,S[f.id]);if(m!==true)out.push({msg:m});return out}
 // Form W-4 inside the payroll form (David, 2026-11-19): one W-4 for the main owner, and one for each other owner who is paid.
-// Each is filled in here, uploaded (already signed), or, for a helper or another owner, skipped for the payroll team to collect.
+// Each is filled in here or uploaded (already signed). Never skipped (David, 2026-12-07).
 const W4KEYS=["first","last","street","city","state","zip","status","exempt","step2c","kids","deps","credits","inc4a","ded4b","extra4c","sign_name","sign_date","perjury"];
 const W4STEPS=["status","step2c","kids","deps","credits","inc4a","ded4b","extra4c"];
 function w4People(){const ex=(BY_ID.owners&&shown(BY_ID.owners))?ownerRows():[];
  return [{key:"main",extra:false,label:[S.first_name,S.last_name].filter(Boolean).join(" ")},...ex.map(o=>({key:o.key,extra:true,label:o.label}))]}
-function w4CanSkip(f,p){return p.extra||(!!f.w4&&!!f.w4.helper&&S.who_fills===f.w4.helper)}
+// David 2026-12-07: the W-4 is required for every owner who is paid, every time. No skip.
+function w4CanSkip(f,p){return false}
 function w4Errors(f){const out=[];const all=S[f.id]&&typeof S[f.id]==="object"?S[f.id]:{};let up=false;
  const sel=(k,x)=>`[data-fid=${f.id}] [data-w4="${k}"]`+(x?` [data-w4f=${x}]`:"");
  for(const p of w4People()){const d=all[p.key]||{};const add=(x,msg)=>out.push({msg,sel:sel(p.key,x)});
@@ -433,7 +434,7 @@ async function sendForm(P){progressPage();pstep(0);
   pstep(1);
   const pre=await presolve();if(!pre)throw new Error("c");
   const fd=new FormData();
-  fd.append("payload",JSON.stringify({key:CFG.key,sid:SID,answers:P.answers,secure:P.secure,consents:P.consents,signature:{name:P.signature.name,title:P.signature.title,image:SIGIMG||"",mode:P.signature.mode},token:pre.token,nonce:pre.nonce,hp:($("#hp_ext")||{}).value||""}));
+  fd.append("payload",JSON.stringify({key:CFG.key,sid:SID,answers:P.answers,secure:P.secure,consents:P.consents,signature:{name:P.signature.name,title:P.signature.title,image:SIGIMG||"",mode:P.signature.mode},token:pre.token,nonce:pre.nonce,link:(new URLSearchParams(location.search).get("t")||"").slice(0,1500),hp:($("#hp_ext")||{}).value||""}));
   let nf=0;for(const id in FILES){for(const x of FILES[id]){if(P.uploads[id]){fd.append("f:"+id,x,x.name);nf++}}}
   pstep(2);const note=$("#pnote");
   const r=await post(fd,f=>{const b=$("#pbarb");if(b)b.style.width=Math.round(50+f*25)+"%";if(note&&nf)note.textContent=f<1?`Uploading ${nf} file${nf>1?"s":""}: ${Math.round(f*100)}%`:"Files received."; if(f>=1)pstep(3)});
