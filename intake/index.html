@@ -217,7 +217,27 @@ function fieldErrors(f){const out=[];const t=f.type;
  const m=check(f,S[f.id]);if(m!==true)out.push({msg:m});return out}
 // Form W-4 inside the payroll form (David, 2026-11-19): one W-4 for the main owner, and one for each other owner who is paid.
 // Each is filled in here or uploaded (already signed). Never skipped (David, 2026-12-07).
-const W4KEYS=["first","last","street","city","state","zip","status","exempt","exempt_word","step2c","kids","deps","credits","inc4a","ded4b","extra4c","sign_name","sign_date","perjury"];
+const W4KEYS=["first","last","street","city","state","zip","status","exempt","exempt_word","step2c","kids","deps","credits","inc4a","ded4b","extra4c","sign_name","sign_date","perjury","work_states"];
+// The state form after the federal W-4 (David, 2026-12-08). CFG.stateW4: one row per state (kind none, federal or form). The
+// home state comes from the W-4 address; work_states ("CA,NY") adds each other state worked in. Each state's answers are flat
+// keys: st_<ST>_<question id>, and st_<ST>_reason when that state's exemption needs one of several reasons ("none" = none apply).
+const ST_KEY=/^st_([A-Z]{2})_[a-z0-9_]{1,24}$/;
+function stTable(){return CFG.stateW4||{}}
+function w4States(d){const T=stTable(),out=[];for(const c of [d.state,...String(d.work_states||"").split(",")]){const s=String(c||"").trim().toUpperCase();if(T[s]&&!out.includes(s))out.push(s)}return out}
+function stNeedsReason(c){return ((stTable()[c]||{}).reasons||[]).length>1}
+function stExempt(d,c){const t=stTable()[c];return w4Exempt(d)&&!!t&&(t.exempt||{}).how!=="none"&&d["st_"+c+"_reason"]!=="none"}
+function stAsk(d,c,q){return q.when==="always"||(q.when==="exempt"?stExempt(d,c):!stExempt(d,c))}
+function stAnswer(d,c,q){const v=d["st_"+c+"_"+q.id];if(!blank(v)&&String(v).trim()!=="")return String(v).trim();if(q.type==="choice"&&q.fed&&!w4Exempt(d)&&d.status&&q.fed[d.status])return q.fed[d.status];return q.default==null?"":String(q.default)}
+function stDocs(d,c){const t=stTable()[c];if(!t||t.kind!=="form")return [];const ex=stExempt(d,c);return (t.docs||[]).filter(x=>x.use==="always"||(x.use==="exempt"?ex:x.use==="not_exempt"?!ex:false))}
+function stErrors(d,add){const T=stTable();
+ for(const c of String(d.work_states||"").split(",").filter(Boolean))if(!T[c])add("work_states","Pick a state.");
+ for(const c of w4States(d)){const t=T[c];if(t.kind!=="form")continue;const k=x=>"st_"+c+"_"+x;
+  if(w4Exempt(d)&&(t.exempt||{}).how!=="none"&&stNeedsReason(c)){const r=d[k("reason")];if(blank(r))add(k("reason"),"Please pick one.");else if(r!=="none"&&!t.reasons.some(x=>x[0]===r))add(k("reason"),"Please pick one.")}
+  if(!stDocs(d,c).length)continue;
+  for(const q of t.questions||[]){if(!stAsk(d,c,q))continue;const raw=d[k(q.id)],a=stAnswer(d,c,q);
+   if(q.type==="choice"){if(blank(a)){if(!q.optional)add(k(q.id),"Please pick one.")}else if(!q.opts.some(o=>o[0]===a))add(k(q.id),"Please pick one.");continue}
+   if(q.type==="text"){if(blank(a)&&!q.optional)add(k(q.id),"This answer is required.");continue}
+   if(blank(raw))continue;const m=FMT[q.type==="money"?"money":"number"](String(raw).trim());if(m!==true)add(k(q.id),m)}}}
 const W4STEPS=["status","step2c","kids","deps","credits","inc4a","ded4b","extra4c"];
 function w4People(){const ex=(BY_ID.owners&&shown(BY_ID.owners))?ownerRows():[];
  return [{key:"main",extra:false,label:[S.first_name,S.last_name].filter(Boolean).join(" ")},...ex.map(o=>({key:o.key,extra:true,label:o.label}))]}
@@ -245,6 +265,7 @@ function w4Errors(f){const out=[];const all=S[f.id]&&typeof S[f.id]==="object"?S
   if(!blank(d.state)&&!CFG.states.some(s=>s[0]===d.state))add("state","Pick a state.");
   if(!blank(d.zip)){const m=FMT.zip(String(d.zip).trim());if(m!==true)add("zip",m)}
   if(!blank(d.exempt_word)&&!EXEMPT_RE.test(String(d.exempt_word)))add("exempt_word","Type EXEMPT, or leave this box blank.");
+  stErrors(d,add);
   if(!w4Exempt(d)){if(!(f.w4.status||[]).some(s=>s[0]===d.status))add("status","Please pick a filing status.");
    for(const k of ["kids","deps"])if(!blank(d[k])){const m=FMT.number(String(d[k]).trim());if(m!==true)add(k,m)}
    for(const k of ["credits","inc4a","ded4b","extra4c"])if(!blank(d[k])){const m=FMT.money(String(d[k]).trim());if(m!==true)add(k,m)}}
@@ -259,7 +280,8 @@ function w4Clean(f,v){if(!v||typeof v!=="object")return undefined;const o={};
   if(p.extra){if(d.paid!=="Yes"&&d.paid!=="No")continue;r.paid=d.paid;if(d.paid==="No"){o[p.key]=r;continue}}
   const how=w4How(f,d);
   if(!["fill","upload","skip"].includes(how)){if(Object.keys(r).length)o[p.key]=r;continue}r.how=how;r.name=p.label||"";
-  if(how==="fill"){const ex=w4Exempt(d);for(const k of W4KEYS){if(k==="exempt"||(ex&&W4STEPS.includes(k)))continue;if(!blank(d[k]))r[k]=typeof d[k]==="string"?d[k].trim():d[k]}if(ex)r.exempt="Yes"}
+  if(how==="fill"){const ex=w4Exempt(d);for(const k of W4KEYS){if(k==="exempt"||(ex&&W4STEPS.includes(k)))continue;if(!blank(d[k]))r[k]=typeof d[k]==="string"?d[k].trim():d[k]}if(ex)r.exempt="Yes";
+   const sts=w4States(d);for(const k of Object.keys(d)){const m=ST_KEY.exec(k);if(m&&sts.includes(m[1])&&!blank(d[k]))r[k]=String(d[k]).trim()}}
   o[p.key]=r}
  return Object.keys(o).length?o:undefined}
 function missing(i){let n=0;for(const f of CFG.steps[i].fields){if(!shown(f))continue;n+=fieldErrors(f).length}return n}
@@ -274,7 +296,7 @@ function collect(){const R={answers:{},uploads:{},secure:{}};
   if(blank(v))continue;
   (f.route==="secure"?R.secure:R.answers)[f.id]=v}
  return R}
-return {BY_ID,blank,cond,condShown,shown,subShown,stateRows,ownerRows,check,fieldErrors,missing,collect,w4People,w4CanSkip,w4OneSign,w4How,w4Exempt,w4SignNeeded,w4SignErrors}}
+return {BY_ID,blank,cond,condShown,shown,subShown,stateRows,ownerRows,check,fieldErrors,missing,collect,w4People,w4CanSkip,w4OneSign,w4How,w4Exempt,w4SignNeeded,w4SignErrors,w4States,stNeedsReason,stExempt,stAsk,stAnswer,stDocs}}
 
 const {BY_ID,blank,cond,condShown,shown,subShown,stateRows,ownerRows,check,fieldErrors,missing,collect}=makeLogic(CFG,S,FILES);
 
