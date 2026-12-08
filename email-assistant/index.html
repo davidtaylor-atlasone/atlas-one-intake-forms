@@ -306,7 +306,7 @@ var WEBHOOK="https://services.leadconnectorhq.com/hooks/AzTPxnK2vSUj19jYoDmR/web
 /* Send that proves itself (2026-12-07): the page says sent only when the CRM answers OK
    (it answers HTTP 200 even when it rejects the body, so the answer text is read too). If the post fails
    or takes over 15 seconds, the prospect sees it, can try again, and gets a prefilled email as the fallback. */
-var A1_MAIL="David@AtlasOneSolutions.com";
+var A1_MAIL="Support@AtlasOneSolutions.com";
 function a1Post(payload,ok,fail){
   var done=false,t=setTimeout(function(){fin(fail);},15000);
   function fin(f){if(done)return;done=true;clearTimeout(t);f();}
