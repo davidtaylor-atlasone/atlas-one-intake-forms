@@ -379,7 +379,7 @@ function renderField(f){const t=f.type;
   return fieldWrap(f,el("fieldset",null,el("legend",null,f.label,f.route==="secure"?el("span",{class:"lock",text:"Secure"}):null),help(f),
    keys.length?keys.map(k=>{const r=store[k.key]||(store[k.key]={});const noTax=t==="per_state"&&CFG.noWageTax.includes(k.key);
     return el("div",{class:"row","data-row":k.key},el("div",{class:"rowh"},el("span",{text:k.label})),noTax?el("p",{class:"help",text:"No state wage income tax here, so no withholding account is needed."}):null,
-     el("div",{class:"grid"},f.sub.filter(sf=>!(noTax&&/^wh_/.test(sf.id))).map(sf=>subField(f,sf,r,k.key))))}):el("p",{class:"help",text:t==="per_state"?"Pick your states above and a row will appear for each one.":"Add your owners in the first step and a row will appear for each one."})))}
+     (noTax&&f.sub.every(sf=>/^wh_/.test(sf.id)))?null:el("div",{class:"grid"},f.sub.filter(sf=>!(noTax&&/^wh_/.test(sf.id))).map(sf=>subField(f,sf,r,k.key))))}):el("p",{class:"help",text:t==="per_state"?"Pick your states above and a row will appear for each one.":"Add your owners in the first step and a row will appear for each one."})))}
  return fieldWrap(f,[labelEl(f,f.id),help(f),control(f,S[f.id],setter,"")].flat())}
 function refreshPer(){for(const f of CFG.steps[step].fields){if(f.type==="per_state"||f.type==="per_owner"){const o=$(`[data-fid=${f.id}]`);if(o)o.replaceWith(renderField(f))}}applyVisibility()}
 function ownerTotal(){const t=(S.owners||[]).reduce((n,o)=>n+(parseFloat(o.pct)||0),0);return "Total ownership listed: "+t+"%"}
