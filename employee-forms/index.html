@@ -129,7 +129,7 @@ textarea:focus{outline:2px solid var(--p);outline-offset:1px}
 
 <section><h2><span class="num">2</span>Send it</h2>
 <div class="f" data-f="to"><label for="to">Emails or mobile numbers <span class="req">(one on each line, or leave empty)</span></label><textarea id="to" rows="3" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea></div>
-<div class="send"><button type="button" class="main" id="email">Email it</button><button type="button" class="main" id="text">Text it</button><button type="button" id="copy">Copy link</button><button type="button" id="qr" aria-expanded="false">QR code</button></div>
+<div class="send"><button type="button" class="main" id="email">Email it</button><button type="button" class="main" id="text">Text it</button><button type="button" id="rich">Copy for email</button><button type="button" id="copy">Copy link</button><button type="button" id="qr" aria-expanded="false">QR code</button></div>
 <p class="sendmsg" id="say" role="status" hidden></p>
 <div id="people" hidden></div><ul id="links" hidden></ul><div id="qrs" hidden></div>
 <p class="help" style="margin-top:14px">It opens your own email or text app, ready to send. This page sends nothing and keeps nothing. Finished forms go to a secure folder at Atlas One.</p>
@@ -2454,7 +2454,9 @@ const company=()=>$("#employer").value.trim(),picked=()=>[...document.querySelec
 const b64=t=>btoa(String.fromCharCode(...new TextEncoder().encode(t))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
 // A company link carries its own reference. A typed name rides after the #, which never reaches a server.
 const base=location.origin+location.pathname.replace(/employee-forms\/?(index\.html)?$/,"");
-function link(f){const locked=$("#employer").readOnly;if(f==="w4")return base+"w4/"+(locked?"?t="+FOR:"")+"#p="+b64(JSON.stringify({company:company()}));return base+f+"/"+(locked?"?for="+FOR:"#c="+encodeURIComponent(company()))}
+// Short links (2026-12-19): a company link's pages each have a short, clean address, forms.atlasonesolutions.com/f/<code>.
+let SHORT={};const shortReady=(async()=>{if(!FOR)return;try{const r=await fetch(API+"/api/company?for="+encodeURIComponent(FOR)+"&short=1",{cache:"no-store"}),j=r.ok?await r.json():null;if(j&&j.ok&&j.short)SHORT=j.short}catch(e){}})();
+function link(f){const locked=$("#employer").readOnly,s=locked&&SHORT[f.replace(/-/g,"_")];if(s&&/^(https:\/\/[^/]+|http:\/\/(localhost|127\.0\.0\.1)(:\d+)?)\/f\/[0-9A-Za-z]{10}$/.test(s))return s;if(f==="w4")return base+"w4/"+(locked?"?t="+FOR:"")+"#p="+b64(JSON.stringify({company:company()}));return base+f+"/"+(locked?"?for="+FOR:"#c="+encodeURIComponent(company()))}
 function problem(f,t){const w=$('[data-f="'+f+'"]');w.classList.add("invalid");const p=document.createElement("p");p.className="err";p.textContent=t;w.append(p);return w}
 const clear=()=>document.querySelectorAll(".invalid").forEach(w=>{w.classList.remove("invalid");w.querySelectorAll(".err").forEach(x=>x.remove())});
 const hide=()=>{for(const i of["people","links","qrs","say"])$("#"+i).hidden=true;$("#qr").setAttribute("aria-expanded","false")};
@@ -2463,19 +2465,38 @@ function people(){const mail=[],cell=[],bad=[];for(const x of $("#to").value.spl
   if(/^[^\s@<>]{1,64}@[^\s@<>]{1,190}\.[a-z]{2,}$/i.test(x))mail.push(x);else if(/^[\d\s().+-]+$/.test(x)&&d.length===10)cell.push(d);else bad.push(x)}return{mail:[...new Set(mail)],cell:[...new Set(cell)],bad}}
 function ready(){clear();hide();const bad=[];if(!company())bad.push(problem("employer","Enter your company's name."));if(!picked().length)bad.push(problem("forms","Pick at least one form."));
  const p=people();if(p.bad.length)bad.push(problem("to","Check this one: "+p.bad[0]));if(bad[0]){bad[0].scrollIntoView({block:"center"});return null}return p}
-const words=()=>{const f=picked();return"Please fill in "+(f.length>1?"these forms":"this form")+" for "+company()+":\n\n"+f.map(k=>NAMES[k]+": "+link(k)).join("\n\n")+"\n\nEach link is private and secure. Please do not email your Social Security or bank numbers."};
+// What each form asks for, so the worker has it ready. Plain words, no dashes.
+const READY={w9:"your Social Security or tax ID number, your bank's routing and account numbers, and a photo of a voided check or a bank letter",
+ "w9-only":"your Social Security or tax ID number","direct-deposit":"your bank's routing and account numbers and a photo of a voided check or a bank letter",
+ i9:"your legal name, address and birth date. You print Section 1, sign it by hand and bring your ID documents on your first day",w4:"your Social Security number and your tax filing status"};
+const MIN={w9:5,"w9-only":3,"direct-deposit":3,i9:5,w4:5};
+function letter(){const f=picked(),one=f.length===1,mins=f.reduce((a,k)=>a+(MIN[k]||5),0);
+ return{f,intro:"Please fill in "+(one?"this form":"these forms")+" for "+company()+". "+(one?"It takes":"They take")+" about "+mins+" minutes and "+(one?"works":"work")+" on a phone.",
+  ready:f.map(k=>READY[k]?(one?"":NAMES[k]+": ")+READY[k]+".":"").filter(Boolean),
+  safe:"Each link is private and secure. Please do not email your Social Security or bank numbers."}}
+const words=()=>{const l=letter();return"Hi,\n\n"+l.intro+"\n\n"+l.f.map(k=>NAMES[k]+": "+link(k)).join("\n\n")+"\n\nWhat to have ready:\n"+l.ready.map(x=>"\u2022 "+x).join("\n")+"\n\n"+l.safe+"\n\nThank you"};
+const textWords=()=>{const l=letter();return company()+": "+l.intro+" "+l.f.map(k=>NAMES[k]+": "+link(k)).join(" ")+" "+l.safe.replace("do not email your","do not email or text your")};
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+// Copy for email: a named link that pastes into Outlook or Gmail as a link, not a long address. Plain text rides along.
+const richHtml=()=>{const l=letter(),P='<p style="margin:0 0 12px">';return'<div style="font-family:Calibri,Arial,sans-serif;font-size:11pt;color:#1f2937">'+P+"Hi,</p>"+P+esc(l.intro)+"</p>"+
+ l.f.map(k=>P+'<a href="'+esc(link(k))+'" style="color:#23304D;font-weight:bold">'+esc(NAMES[k]+" for "+company())+"</a></p>").join("")+
+ P+"<strong>What to have ready</strong></p><ul style=\"margin:0 0 12px\">"+l.ready.map(x=>"<li>"+esc(x)+"</li>").join("")+"</ul>"+P+esc(l.safe)+"</p>"+P+"Thank you</p></div>"};
 // Workers never see each other's address: more than one goes in Bcc, and each mobile gets its own text.
 const mailto=m=>"mailto:"+(m.length===1?encodeURIComponent(m[0]).replace(/%40/g,"@"):"")+"?"+(m.length>1?"bcc="+m.map(x=>encodeURIComponent(x).replace(/%40/g,"@")).join(",")+"&":"")+"subject="+encodeURIComponent("Forms to fill in for "+company())+"&body="+encodeURIComponent(words().replace(/\n/g,"\r\n"));
-const sms=n=>"sms:"+(n?"+1"+n:"")+"?&body="+encodeURIComponent(words());
+const sms=n=>"sms:"+(n?"+1"+n:"")+"?&body="+encodeURIComponent(textWords());
 const go=u=>{const a=document.createElement("a");a.href=u;document.body.append(a);a.click();a.remove()};
-$("#email").addEventListener("click",()=>{const p=ready();if(!p)return;if(p.cell.length&&!p.mail.length){say("Those are mobile numbers. Tap Text it.");return}go(mailto(p.mail));say("Your email is ready. Press Send in your email app."+(p.cell.length?" For the mobile numbers, tap Text it.":""))});
-$("#text").addEventListener("click",()=>{const p=ready();if(!p)return;if(p.mail.length&&!p.cell.length){say("Those are email addresses. Tap Email it.");return}
+$("#email").addEventListener("click",async()=>{await shortReady;const p=ready();if(!p)return;if(p.cell.length&&!p.mail.length){say("Those are mobile numbers. Tap Text it.");return}go(mailto(p.mail));say("Your email is ready. Press Send in your email app."+(p.cell.length?" For the mobile numbers, tap Text it.":""))});
+$("#text").addEventListener("click",async()=>{await shortReady;const p=ready();if(!p)return;if(p.mail.length&&!p.cell.length){say("Those are email addresses. Tap Email it.");return}
  if(p.cell.length<2){go(sms(p.cell[0]));say("Your text is ready. Press Send in your text app."+(p.mail.length?" For the email addresses, tap Email it.":""));return}
  $("#people").replaceChildren(...p.cell.map(n=>Object.assign(document.createElement("a"),{href:sms(n),textContent:"Text ("+n.slice(0,3)+") "+n.slice(3,6)+"-"+n.slice(6)})));$("#people").hidden=false;say("Tap each one to text them.")});
-$("#copy").addEventListener("click",async()=>{if(!ready())return;const f=picked(),t=f.length===1?link(f[0]):f.map(k=>NAMES[k]+": "+link(k)).join("\n");let ok=false;
+$("#rich").addEventListener("click",async()=>{await shortReady;if(!ready())return;let ok=false;
+ try{if(window.ClipboardItem&&navigator.clipboard&&navigator.clipboard.write){await navigator.clipboard.write([new ClipboardItem({"text/html":new Blob([richHtml()],{type:"text/html"}),"text/plain":new Blob([words()],{type:"text/plain"})})]);ok=true}}catch(e){}
+ if(!ok){try{await navigator.clipboard.writeText(words());ok=true}catch(e){}}
+ say(ok?"Copied. Paste it into your email: the form shows as a link with its name.":"Your browser did not allow copying. Tap Email it instead.")});
+$("#copy").addEventListener("click",async()=>{await shortReady;if(!ready())return;const f=picked(),t=f.length===1?link(f[0]):f.map(k=>NAMES[k]+": "+link(k)).join("\n");let ok=false;
  try{await navigator.clipboard.writeText(t);ok=true}catch(e){const x=document.createElement("textarea");x.value=t;document.body.append(x);x.select();try{ok=document.execCommand("copy")}catch(y){}x.remove()}
  $("#links").replaceChildren(...f.map(k=>{const l=document.createElement("li"),b=document.createElement("strong"),a=document.createElement("a");b.textContent=NAMES[k];a.href=a.textContent=link(k);a.target="_blank";a.rel="noopener noreferrer";l.append(b,a);return l}));$("#links").hidden=false;say(ok?(f.length>1?"Links copied.":"Link copied."):"Press and hold a link to copy it.")});
-$("#qr").addEventListener("click",()=>{if($("#qr").getAttribute("aria-expanded")==="true"){hide();return}if(!ready())return;
+$("#qr").addEventListener("click",async()=>{await shortReady;if($("#qr").getAttribute("aria-expanded")==="true"){hide();return}if(!ready())return;
  $("#qrs").replaceChildren(...picked().map(k=>{const q=qrcode(0,"M");q.addData(link(k));q.make();const d=document.createElement("div");d.className="qr";d.innerHTML=q.createSvgTag({cellSize:4,margin:4,scalable:true});d.querySelector("svg").setAttribute("role","img");d.querySelector("svg").setAttribute("aria-label","QR code for "+NAMES[k]);const b=document.createElement("strong");b.textContent=NAMES[k];d.append(b);return d}));$("#qrs").hidden=false;$("#qr").setAttribute("aria-expanded","true");say("They point their phone camera at the code.")});
 const sync=()=>{$("#i9note").hidden=!picked().includes("i9")};
 document.querySelectorAll("[data-set]").forEach(b=>b.addEventListener("click",()=>{const s=b.dataset.set.split(",");document.querySelectorAll("input[name=form]").forEach(x=>x.checked=s.includes(x.value));clear();hide();sync()}));

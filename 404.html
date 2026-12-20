@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Atlas One</title>
+<!-- Published as 404.html at forms.atlasonesolutions.com by deploy/deploy.sh (David, 2026-12-19). A short link,
+     /f/<code>, opens the full form link it stands for (lib/short.mjs); any other address that is not there gets a kind note. -->
+<style>
+body{margin:0;font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#F4F6FA;color:#23304D;display:grid;place-items:center;min-height:100vh;padding:24px;box-sizing:border-box}
+main{max-width:460px;width:100%;background:#fff;border-radius:14px;padding:32px;box-shadow:0 2px 12px rgba(35,48,77,.08);box-sizing:border-box}
+h1{font-size:1.35rem;margin:0 0 .6rem}p{margin:.5rem 0}a{color:#23304D;font-weight:600}
+.bar{height:4px;border-radius:2px;background:#DBE4ED;overflow:hidden;margin-top:1rem}.bar i{display:block;height:100%;width:40%;background:#788DE3;animation:m 1.2s ease-in-out infinite}
+@keyframes m{0%{transform:translateX(-100%)}100%{transform:translateX(250%)}}
+@media (prefers-reduced-motion:reduce){.bar i{animation:none;width:100%}}
+</style>
+</head>
+<body>
+<main id="box">
+<h1 id="h">Opening your form</h1>
+<p id="p">One moment, please.</p>
+<div class="bar" id="bar"><i></i></div>
+</main>
+<script>
+"use strict";
+const API="https://peo-client-forms.azurewebsites.net";
+const m=location.pathname.match(/^\/f\/([0-9A-Za-z]{10})\/?$/);
+function gone(short){document.getElementById("bar").remove();document.title="Link not found | Atlas One";
+ document.getElementById("h").textContent=short?"This link is not working":"Page not found";
+ document.getElementById("p").innerHTML=short?"It may be cut off or typed with a mistake. Please ask the person who sent it to send it again.":"This page is not here. See <a href=\"/forms/\">every Atlas One form</a>."}
+if(!m)gone(false);else(async()=>{try{const r=await fetch(API+"/api/short/"+m[1],{cache:"no-store"}),j=r.ok?await r.json():null;
+ // Only ever opens one of our own addresses, whatever the answer says.
+ if(j&&j.ok&&typeof j.to==="string"){const u=new URL(j.to);const local=/^(localhost|127\.0\.0\.1)$/.test(u.hostname);
+  if((u.protocol==="https:"||local)&&(/(^|\.)atlasonesolutions\.com$/.test(u.hostname)||u.host===location.host||u.host===new URL(API).host)){location.replace(u.href);return}}}catch(e){}gone(true)})();
+</script>
+</body>
+</html>
