@@ -2054,6 +2054,8 @@ window.HP_ES = {
     ["Price", "Precio"],
     ["How you pay", "Cómo paga"],
     ["You waived the HealtheMe and Redirect Health plans", "Renunció a los planes HealtheMe y de Redirect Health"],
+    ["You waived the Redirect Health plans", "Renunció a los planes de Redirect Health"],
+    ["We confirm your plan with you", "Confirmamos su plan con usted"],
     ["You declined the HealtheMe plan because of its cost", "Usted rechazó el plan HealtheMe por su costo"],
     ["Health plan: Redirect Health membership, billed to you directly by Redirect Health (not through payroll).", "Plan de salud: membresía de Redirect Health, facturada directamente a usted por Redirect Health (no por nómina)."],
     ["Health plan: not chosen yet.", "Plan de salud: aún no elegido."],
@@ -2074,6 +2076,7 @@ window.HP_ES = {
     ['^Step (\\d+) of (\\d+): (.+)$', 'Paso $1 de $2: {t3}'],
     ['^HealtheMe, powered by (.+)$', 'HealtheMe, con el respaldo de $1'],
     ['^The HealtheMe plans are not offered in (.+?)\\. You can still join Atlas One for your business setup and payroll, with an outside health plan option\\.$', 'Los planes HealtheMe no se ofrecen en {t1}. Aún puede unirse a Atlas One para la configuración de su negocio y su nómina, con una opción de plan de salud externo.'],
+    ['^The HealtheMe plans are not offered in (.+?)\\. You still get health coverage, through the medical plans below, and Atlas One sets up your business and payroll\\.$', 'Los planes HealtheMe no se ofrecen en {t1}. Aun así tiene cobertura de salud, con los planes médicos a continuación, y Atlas One configura su negocio y su nómina.'],
     ['^The HealtheMe plans are not offered in (.+)$', 'Los planes HealtheMe no se ofrecen en {t1}'],
     ['^Your health plan in (.+)$', 'Su plan de salud en {t1}'],
     ['^Signed by Owner 1: (.+?)\\. Only the business owner signs it, never a spouse or another owner\\.$', 'Lo firma el dueño 1: $1. Solo lo firma el dueño del negocio, nunca un cónyuge ni otro dueño.'],
@@ -2123,7 +2126,10 @@ window.HP_ES = {
   months: {January:'enero', February:'febrero', March:'marzo', April:'abril', May:'mayo', June:'junio', July:'julio', August:'agosto', September:'septiembre', October:'octubre', November:'noviembre', December:'diciembre'},
   alerts: [
     ['We could not send this. Please try again, or call 380-CALL-A1S (380-225-5217) and David will help you.', 'No pudimos enviar esto. Inténtelo de nuevo, o llame al 380-CALL-A1S (380-225-5217) y David le ayudará.'],
-    ['We could not send your form. Please try again, or call 380-CALL-A1S (380-225-5217).', 'No pudimos enviar su formulario. Inténtelo de nuevo, o llame al 380-CALL-A1S (380-225-5217).']
+    ['We could not send your form. Please try again, or call 380-CALL-A1S (380-225-5217).', 'No pudimos enviar su formulario. Inténtelo de nuevo, o llame al 380-CALL-A1S (380-225-5217).'],
+    ['Your form was not sent yet: it has no health plan and no signed waiver. Please choose a plan, or sign the waiver, then send it again. Your answers are still here.', 'Su formulario todavía no se envió: no tiene un plan de salud ni una renuncia firmada. Elija un plan, o firme la renuncia, y envíelo de nuevo. Sus respuestas siguen aquí.'],
+    ['Your form was not sent yet: a waiver of coverage is not signed. Please sign it, or choose a plan, then send it again. Your answers are still here.', 'Su formulario todavía no se envió: falta la firma en una renuncia de cobertura. Fírmela, o elija un plan, y envíelo de nuevo. Sus respuestas siguen aquí.'],
+    ['Your form was not sent yet: the HealtheMe plans are not offered in your state. Please choose one of the other plans, then send it again. Your answers are still here.', 'Su formulario todavía no se envió: los planes HealtheMe no se ofrecen en su estado. Elija uno de los otros planes y envíelo de nuevo. Sus respuestas siguen aquí.']
   ]
 };
 
@@ -2423,7 +2429,7 @@ window.HP_ES = {
       (o.prices.length ? '<ul>' + o.prices.map(function(p){ return '<li>' + esc(p.label) + ': <b>' + money(p.monthly) + '</b> a month</li>'; }).join('') + '</ul>' : '') +
       (o.upfrontMonths ? '<p class="hint">' + esc(C.premium.line) + '</p>' : '');
     $$('[data-outside-card]').forEach(function(c){ c.innerHTML = html; });
-    var st = STATES[raw('lead.state')] || 'your state';
+    var st = STATES[exState()] || 'your state';
     $('#outsideTitle').textContent = PATH === 'outside_state' ? 'Your health plan in ' + st : 'Your health plan';
     $('#outsideIntro').textContent = PATH === 'outside_state' ? 'The HealtheMe plans are not offered in ' + st + '. You still get health coverage, through the medical plans below, and Atlas One sets up your business and payroll.'
       : PATH === 'outside_cost' ? 'You declined the HealtheMe plan because of its cost. You can still get health coverage through the Redirect Health medical plans below, or decline them too.'
@@ -2438,8 +2444,8 @@ window.HP_ES = {
   var MEMB = OUT.membership || {};
   var WAIVE = OUT.waivers || {};
   var WAIVED_AT = {};
-  function declinedRedirect(){ return PATH !== 'healtheme' && raw('outside.medicalPlan') === 'decline'; }
-  function membership(){ return declinedRedirect() && raw('waive.redirect') === true && raw('membership.enroll') === true; }
+  function declinedRedirect(){ if (RESUME) return R.med === 'membership'; return PATH !== 'healtheme' && raw('outside.medicalPlan') === 'decline'; }
+  function membership(){ if (RESUME) return declinedRedirect(); return declinedRedirect() && raw('waive.redirect') === true && raw('membership.enroll') === true; }
   function waiversSigned(){
     var out = [];
     [['healtheme', PATH === 'outside_cost'], ['redirect', declinedRedirect()]].forEach(function(w){
@@ -2470,7 +2476,7 @@ window.HP_ES = {
   }
   var TIER_ORDER = ['EE', 'ES', 'EC', 'EF'];
   function medTier(){ return PLAN.tier || raw('outside.tier') || ''; }
-  function medChoice(){ var id = raw('outside.medicalPlan'); return MED.filter(function(m){ return m.id === id; })[0] || null; }
+  function medChoice(){ var id = RESUME ? R.med : raw('outside.medicalPlan'); return MED.filter(function(m){ return m.id === id; })[0] || null; }
   function renderMed(){
     var t = medTier();
     $('#medTierBlock').hidden = !!PLAN.tier;
@@ -2534,7 +2540,7 @@ window.HP_ES = {
     var out = PATH !== 'healtheme';
     $('#planLbl').textContent = out ? 'Your health plan' : 'Your HealtheMe plan';
     $('#planLbl').classList.toggle('hm', !out);
-    if (out) { var o = outsideInfo(), mc = medChoice(), mt = medTier(); $('#planName').textContent = mc ? mc.name : o.title; $('#planMeta').textContent = mc ? [C.tiers[mt] || '', mt ? money(mc.monthly[mt]) + ' a month' : ''].filter(Boolean).join(', ') : (MED.length ? 'Choose your plan below' : o.status); $('#changePlan').hidden = true; $('#noPlan').hidden = true; }
+    if (out) { var o = outsideInfo(), mc = medChoice(), mt = medTier(); $('#planName').textContent = mc ? mc.name : o.title; $('#planMeta').textContent = mc ? [C.tiers[mt] || '', mt ? money(mc.monthly[mt]) + ' a month' : ''].filter(Boolean).join(', ') : (RESUME ? 'We confirm your plan with you' : MED.length ? 'Choose your plan below' : o.status); $('#changePlan').hidden = true; $('#noPlan').hidden = true; }
     else {
       $('#changePlan').hidden = false;
       if (PLAN.given) { $('#planName').textContent = PLAN.name; $('#planMeta').textContent = [PLAN.networkLabel, PLAN.tierLabel, PLAN.rate ? money(PLAN.rate) + ' a month' : ''].filter(Boolean).join(', '); }
@@ -2546,14 +2552,43 @@ window.HP_ES = {
   function setPath(p){
     if (PATH === p) return;
     var cur = STEPS[idx];
+    var was = PATH;
     PATH = p; STEPS = buildSteps();
     var i = STEPS.indexOf(cur); idx = i >= 0 ? i : 0;
     renderOutside(); renderPlanCard();
+    // 2026-12-23: nothing signed or ticked for one path is carried to another: the agreements list the health plan, and a
+    // Redirect choice made for a state (or before the owner kept HealtheMe) never comes back on its own.
+    clearAgreements();
+    if (was === 'outside_state' || p === 'healtheme') clearRedirectChoice();
+    if (p === 'healtheme') { $('#waiveHm').checked = false; $('#waiveHmSig').value = ''; WAIVED_AT.healtheme = ''; }   // kept, so its waiver is gone
+    refresh();
+  }
+  function bizExcluded(){ return EXCL.indexOf(raw('company.address.state')) >= 0; }
+  function stateOut(){ return bizExcluded() || EXCL.indexOf(raw('lead.state')) >= 0; }
+  function exState(){ return bizExcluded() ? raw('company.address.state') : raw('lead.state'); }
+  // The path where the plans are offered: the owner's own HealtheMe cost decline still stands.
+  function offeredPath(){ return raw('hm.choice') === 'decline' ? 'outside_cost' : 'healtheme'; }
+  function clearAgreements(){
+    $$('#agreeCards input').forEach(function(i){ if (i.type === 'checkbox') i.checked = false; else i.value = ''; });
+    Object.keys(SIGNED_META).forEach(function(k){ SIGNED_META[k].agreedAt = ''; });
+  }
+  function clearRedirectChoice(){
+    $$('[name="outside.medicalPlan"],[name="waive.redirect"],[name="membership.enroll"]').forEach(function(i){ i.checked = false; });
+    $('#waiveRdSig').value = ''; WAIVED_AT.redirect = '';
+  }
+  /* 2026-12-23: the first health plan step still open on this path, or ''. The same checks as Continue on that step. */
+  var returnTo = '';
+  // A health "yes" that was ticked but never sent on counts as open, so a corrected state can never skip past it.
+  function planGap(){
+    return ['health','hmplan','outside'].filter(function(s){ return STEPS.indexOf(s) >= 0 && (!validateStep($('.step[data-step="' + s + '"]')) || (s === 'health' && anyYes())); })[0] || '';
   }
 
   /* resume (the owner's private link after a producer handoff): the producer's answers are already with Atlas One */
-  var R = {ent: clean(q.get('ent'), 20), svc: clean(q.get('svc'), 80), oc: Math.max(1, Math.min(4, +q.get('oc') || 1)), dd: clean(q.get('dd'), 20), wh: q.get('wh') === '1', ui: q.get('ui') === '1', flow: clean(q.get('flow'), 20)};
+  var R = {ent: clean(q.get('ent'), 20), svc: clean(q.get('svc'), 80), oc: Math.max(1, Math.min(4, +q.get('oc') || 1)), dd: clean(q.get('dd'), 20), wh: q.get('wh') === '1', ui: q.get('ui') === '1', flow: clean(q.get('flow'), 20),
+    cover: q.get('cover') === 'outside' ? 'outside' : '', med: clean(q.get('med'), 40)};
   if (RESUME) {
+    // 2026-12-23: the link says only that the plan is not a HealtheMe one, and which plan was picked, never why.
+    if (R.cover) { PATH = 'outside'; $('#planCard').hidden = false; }
     $('#resumeBlock').hidden = false;
     if (q.get('fn')) $('#rFirst').value = clean(q.get('fn'));
     if (q.get('ln')) $('#rLast').value = clean(q.get('ln'));
@@ -2894,6 +2929,9 @@ window.HP_ES = {
       var excl = st && EXCL.indexOf(st) >= 0;
       box.hidden = !excl; if (excl) $('#inelStateTitle').textContent = 'The HealtheMe plans are not offered in ' + STATES[st];
       if (excl && PATH === 'healtheme') setPath('outside_state');
+      // 2026-12-23: a corrected state undoes only what the state did, never a health answer or the owner's own choice.
+      else if (st && !stateOut() && PATH === 'outside_state') setPath(offeredPath());
+      if (excl) renderOutside();
       if (!REG.length) { $('#regStates').classList.add('err'); b.push($('#regStates')); }
     }
     if (stepName === 'owners') {
@@ -3009,7 +3047,7 @@ window.HP_ES = {
     $$('.step').forEach(function(s){ s.classList.remove('active'); });
     var step = current(); step.classList.add('active');
     applyDefaults(STEPS[idx]);
-    renderOutside(); renderPlanCard();
+    renderOutside(); renderPlanCard(); placeStateNotice();
     if (STEPS[idx] === 'review') buildReview();
     $('#progress').style.gridTemplateColumns = 'repeat(' + STEPS.length + ',1fr)';
     $('#progress').innerHTML = STEPS.map(function(_, k){ return '<span class="' + (k < idx ? 'done' : k === idx ? 'now' : '') + '"></span>'; }).join('');
@@ -3021,8 +3059,17 @@ window.HP_ES = {
     window.scrollTo({top:0, behavior:'smooth'});
     save(); postHeight();
   }
+  // The "not offered" notice sits under the business address, and moves to the plan step so the owner sees it there.
+  var NOTE = $('#ineligibleState'), NOTE_HOME = NOTE.parentNode, NOTE_NEXT = NOTE.nextSibling;
+  function placeStateNotice(){
+    var plan = $('.step[data-step="outside"]');
+    if (STEPS[idx] === 'outside' && bizExcluded()) {
+      plan.insertBefore(NOTE, $('h1', plan).nextSibling); NOTE.hidden = false;
+      $('#inelStateTitle').textContent = 'The HealtheMe plans are not offered in ' + STATES[raw('company.address.state')];
+    } else if (NOTE.parentNode !== NOTE_HOME) { NOTE_HOME.insertBefore(NOTE, NOTE_NEXT); NOTE.hidden = !bizExcluded(); }
+  }
   $('#next').addEventListener('click', function(){
-    var step = current();
+    var step = current(), pathWas = PATH;
     if (!validateStep(step)) return;
     if (STEPS[idx] === 'start') { leaveStart(); return; }
     if (STEPS[idx] === 'health' && anyYes()) { showStop(); return; }
@@ -3032,19 +3079,32 @@ window.HP_ES = {
       send('started').catch(function(){}).then(function(){ nb.disabled = false; show(idx + 1); });
       return;
     }
-    if (STEPS[idx] === 'hmplan') { setPath(raw('hm.choice') === 'decline' ? 'outside_cost' : 'healtheme'); show(STEPS.indexOf('hmplan') + 1); return; }
+    if (STEPS[idx] === 'hmplan') { setPath(offeredPath()); if (!returnTo) { show(STEPS.indexOf('hmplan') + 1); return; } }
+    if (STEPS[idx] === 'business') {
+      var open = planGap() || (PATH !== pathWas && PATH === 'outside_state' ? 'outside' : '');
+      returnTo = open ? 'owners' : '';
+      if (open) { show(STEPS.indexOf(open)); return; }
+    }
+    if (returnTo && ['health','hmplan','outside'].indexOf(STEPS[idx]) >= 0) {
+      var more = planGap(), to = returnTo;
+      if (!more) returnTo = '';
+      show(STEPS.indexOf(more || to)); return;
+    }
     if (STEPS[idx] === 'review') { finish('complete'); return; }
     show(idx + 1);
   });
-  $('#back').addEventListener('click', function(){ show(idx - 1); });
+  $('#back').addEventListener('click', function(){
+    // From a plan step opened by the business address, Back returns to the address so it can be corrected.
+    if (returnTo === 'owners' && STEPS[idx] === 'outside') { returnTo = ''; show(STEPS.indexOf('business')); return; }
+    show(idx - 1);
+  });
   form.addEventListener('change', function(e){ var m = /^waive\.(.+)$/.exec(e.target.name || ''); if (m) WAIVED_AT[m[1]] = e.target.checked ? nowIso() : ''; });
   $$('[data-assist-only]').forEach(function(x){ x.hidden = !ASSIST; });
   /* Leaving the start step: copy the basics into Owner 1 and the tax state (only where empty), then pick the path. */
   function leaveStart(){
     [['lead.firstName','#o1First'],['lead.lastName','#o1Last'],['lead.email','#o1Email'],['lead.phone','#o1Phone']].forEach(function(p){ var t = $(p[1]); if (t && !t.value) t.value = raw(p[0]); });
     if (!raw('company.taxFilingState')) $('#taxState').value = raw('lead.state');
-    var st = raw('lead.state');
-    setPath(FLAGGED ? 'outside_health' : (EXCL.indexOf(st) >= 0 ? 'outside_state' : 'healtheme'));
+    setPath(FLAGGED ? 'outside_health' : (stateOut() ? 'outside_state' : offeredPath()));
     show(STEPS.indexOf('start') + 1);
   }
 
@@ -3107,9 +3167,10 @@ window.HP_ES = {
     var d = collect(true), fi = flowInfo(), sections = [];
     var stL = {yes:'Set up', no:'Not set up, open one for me', maybe:'Maybe, please check'};
     if (PATH === 'healtheme') sections.push(['Your HealtheMe plan', null, [['Plan', d.plan.planName || 'Not chosen yet'], ['Network', d.plan.networkLabel], ['Covered', d.plan.tierLabel], ['Monthly rate', d.plan.monthlyRate ? money(d.plan.monthlyRate) : 'On your HealtheMe quote'], ['First premium payment', (d.plan.monthlyRate ? money(d.plan.monthlyRate * (1 + (C.premium.upfrontMonths || 1))) + '. ' : '') + C.premium.line], ['Expected start', longDate(d.plan.effectiveDate)], ['Platform', d.platform.name || 'Chosen by David']]]);
-    else { var oi = outsideInfo(), mc = medChoice(); sections.push(['Your health plan', 'outside', [['Plan', mc ? mc.name + ' (Redirect Health)' : 'Outside plan option: ' + (oi.chosen ? oi.title : 'plan to be chosen')], ['Covered', C.tiers[medTier()] || ''], ['Monthly premium', mc && medTier() ? money(mc.monthly[medTier()]) : ''], ['Premium', oi.premiumSetup], ['Why', PATH === 'outside_state' ? 'The HealtheMe plans are not offered in ' + (STATES[raw('lead.state')] || 'your state') : 'Not eligible for the HealtheMe plans'], ['Expected start', longDate(d.plan.effectiveDate)], ['Platform', d.platform.name || 'Chosen by David']]]); }
-    if (declinedRedirect()) sections[0][2] = [['Plan', membership() ? (MEMB.title || 'Redirect Health membership') : 'Not chosen yet'], ['Covered', C.tiers[medTier()] || ''], ['Price', MEMB.priceLine || ''], ['How you pay', MEMB.billing || ''], ['Why', 'You waived the HealtheMe and Redirect Health plans'], ['Expected start', longDate(d.plan.effectiveDate)], ['Platform', d.platform.name || 'Chosen by David']];
+    else { var oi = outsideInfo(), mc = medChoice(); sections.push(['Your health plan', 'outside', [['Plan', mc ? mc.name + ' (Redirect Health)' : 'Outside plan option: ' + (oi.chosen ? oi.title : 'plan to be chosen')], ['Covered', C.tiers[medTier()] || ''], ['Monthly premium', mc && medTier() ? money(mc.monthly[medTier()]) : ''], ['Premium', oi.premiumSetup], ['Why', PATH === 'outside_state' ? 'The HealtheMe plans are not offered in ' + (STATES[exState()] || 'your state') : 'Not eligible for the HealtheMe plans'], ['Expected start', longDate(d.plan.effectiveDate)], ['Platform', d.platform.name || 'Chosen by David']]]); }
+    if (declinedRedirect()) sections[0][2] = [['Plan', membership() ? (MEMB.title || 'Redirect Health membership') : 'Not chosen yet'], ['Covered', C.tiers[medTier()] || ''], ['Price', MEMB.priceLine || ''], ['How you pay', MEMB.billing || ''], ['Why', PATH === 'outside_cost' ? 'You waived the HealtheMe and Redirect Health plans' : 'You waived the Redirect Health plans'], ['Expected start', longDate(d.plan.effectiveDate)], ['Platform', d.platform.name || 'Chosen by David']];
     else if (PATH === 'outside_cost') sections[0][2].forEach(function(r){ if (r[0] === 'Why') r[1] = 'You declined the HealtheMe plan because of its cost'; });
+    if (RESUME && PATH !== 'healtheme') sections[0][2] = sections[0][2].filter(function(r){ return r[0] !== 'Why'; });   // the link does not say why
     var xr = extrasPicked();
     sections.push(['Dental, vision and more', 'extras', [['Chosen', xr.items.map(function(x){ return x.name; }).concat(xr.byAge.map(function(x){ return x.name; }), xr.free.map(function(x){ return x.name; })).join(', ') || 'None'], ['Extras total', money(xr.total) + ' a month']]]);
     if (!RESUME) {
@@ -3127,7 +3188,7 @@ window.HP_ES = {
     if (wv.length) sections.splice(1, 0, ['Coverage you waived', wv[wv.length - 1].id === 'waive_redirect' ? 'outside' : 'hmplan', wv.map(function(w){ return [w.id === 'waive_healtheme' ? 'HealtheMe plan' : 'Redirect Health plans', 'Waived, signed by ' + w.typedName]; })]);
     if (HQ && (PATH === 'healtheme' || PATH === 'outside_cost' || FLAGGED)) sections.splice(1, 0, ['Health questions', null, [['Your answers', FLAGGED ? 'Kept private in our secure system. Outside plan option' : 'All No. Not kept anywhere']]]);
     $('#reviewBox').innerHTML = sections.map(function(s){
-      var btn = s[1] ? '<button type="button" data-goto="' + s[1] + '">Edit</button>' : (s[0] === 'Your HealtheMe plan' ? '<a href="' + esc(C.planSite.plansUrl) + '" target="_top" rel="noopener" data-plan-link>Change plan</a>' : '');
+      var btn = s[1] && STEPS.indexOf(s[1]) >= 0 ? '<button type="button" data-goto="' + s[1] + '">Edit</button>' : (s[0] === 'Your HealtheMe plan' ? '<a href="' + esc(C.planSite.plansUrl) + '" target="_top" rel="noopener" data-plan-link>Change plan</a>' : '');
       return '<div class="card"><h3>' + s[0] + ' ' + btn + '</h3><dl>' + s[2].map(function(r){ return '<dt>' + esc(r[0]) + '</dt><dd>' + esc(r[1] || 'Not given') + '</dd>'; }).join('') + '</dl></div>';
     }).join('');
   }
@@ -3171,7 +3232,7 @@ window.HP_ES = {
       peo: {key: PEO_KEY || 'unassigned', name: PE ? PE.name : '', assigned: !!PE, line: PE ? PE.line : P.neutralLine},
       platform: {key: PLAT_KEY || 'unassigned', name: PLAT ? PLAT.name : '', kind: PLAT ? PLAT.kind : '', fromLink: !!PLAT},
       plan: {source: 'link', given: PLAN.given, recognized: PLAN.recognized, planId: PLAN.id, planRaw: PLAN.raw, planName: PLAN.name, network: PLAN.network, networkLabel: PLAN.networkLabel, tier: PLAN.tier, tierLabel: PLAN.tierLabel, hsa: PLAN.hsa, monthlyRate: PLAN.rate, effectiveDate: start, setupChoice: setup},
-      health: {questionnaire: FLAGGED ? 'stopped' : (HQ && (PATH === 'healtheme' || PATH === 'outside_cost') ? 'answered' : 'not_asked'), questionnaireVersion: HQ ? Q.version : '', path: PATH, state: raw('lead.state'), flagged: FLAGGED, answersIncluded: false, answersTo: FLAGGED ? 'secure_store_only' : 'not_kept'},
+      health: {questionnaire: FLAGGED ? 'stopped' : (HQ && (PATH === 'healtheme' || PATH === 'outside_cost') ? 'answered' : 'not_asked'), questionnaireVersion: HQ ? Q.version : '', path: PATH, state: PATH === 'outside_state' ? exState() : raw('lead.state'), flagged: FLAGGED, answersIncluded: false, answersTo: FLAGGED ? 'secure_store_only' : 'not_kept'},
       outsidePlan: PATH === 'healtheme' ? null : {status: OUT.chosen ? 'chosen' : 'to_be_chosen', option: OUT.chosen || '', why: {outside_state: 'state', outside_health: 'health_answers', outside_cost: 'declined_healtheme_cost'}[PATH] || ''},
       waivers: waiversSigned(),
       benefits: (function(){ var mc = medChoice(), t = medTier(), x = extrasPicked();
@@ -3245,8 +3306,16 @@ window.HP_ES = {
     var fd = new FormData();
     fd.append('record', JSON.stringify(rec));
     Object.keys(FILES).forEach(function(k){ if (k === 'checkPersonal' && rec.directDeposit.mode !== 'deposit') return; fd.append('file_' + k, FILES[k], FILES[k].name); });
-    return fetch(C.secure.endpoint, {method: 'POST', body: fd}).then(function(res){ if (!res.ok) throw new Error('HTTP ' + res.status); return res.json().catch(function(){ return {}; }); });
+    return fetch(C.secure.endpoint, {method: 'POST', body: fd}).then(function(res){
+      return res.json().catch(function(){ return {}; }).then(function(j){ if (!res.ok) { var e = new Error('HTTP ' + res.status); e.refusal = (j && j.error) || ''; throw e; } return j; });
+    });
   }
+  /* 2026-12-23: the secure intake refuses an enrollment with no medical plan and no signed waiver. Say so, and open that step. */
+  var REFUSED = {
+    medical_plan_missing: 'Your form was not sent yet: it has no health plan and no signed waiver. Please choose a plan, or sign the waiver, then send it again. Your answers are still here.',
+    waiver_missing: 'Your form was not sent yet: a waiver of coverage is not signed. Please sign it, or choose a plan, then send it again. Your answers are still here.',
+    plan_not_in_state: 'Your form was not sent yet: the HealtheMe plans are not offered in your state. Please choose one of the other plans, then send it again. Your answers are still here.'
+  };
   function send(event){
     lastSecure = collect(); lastSecure.event = event;
     var body = ghlSafe(collect()); body.event = event; lastGhl = body;
@@ -3254,6 +3323,10 @@ window.HP_ES = {
     return postFull(lastSecure);
   }
   function finish(event){
+    // 2026-12-23: nothing is sent while the health plan step for this path is unfinished.
+    if (!RESUME && PATH === 'healtheme' && bizExcluded()) setPath('outside_state');
+    var open = planGap();
+    if (open) { clearAgreements(); returnTo = 'services'; show(STEPS.indexOf(open)); validateStep(current()); return; }
     var btn = event === 'handoff' ? $('#handoffBtn') : $('#next');
     btn.disabled = true; btn.textContent = 'Sending';
     send(event).then(function(res){
@@ -3289,8 +3362,16 @@ window.HP_ES = {
       if (res && res.receiptId) { $('#receiptLine').hidden = false; $('#receiptLine').textContent = 'Your receipt number: ' + res.receiptId; }
       if (res && res.preview) $('#sandboxOut').hidden = false;
       window.scrollTo({top:0}); postHeight();
-    }).catch(function(){
+    }).catch(function(err){
       btn.disabled = false; btn.textContent = event === 'handoff' ? 'Send the rest to the owner' : 'Send to Atlas One';
+      var why = err && REFUSED[err.refusal];
+      if (why && !RESUME) {
+        alert(why);
+        if (err.refusal === 'plan_not_in_state' && PATH === 'healtheme') setPath('outside_state');
+        clearAgreements();
+        var to = STEPS.indexOf(planGap() || (STEPS.indexOf('outside') >= 0 ? 'outside' : 'hmplan'));
+        returnTo = 'services'; show(to); return;
+      }
       alert('We could not send your form. Please try again, or call 380-CALL-A1S (380-225-5217).');
     });
   }
