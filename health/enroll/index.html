@@ -826,6 +826,18 @@ html[lang="es"] .es-only{display:block}
       </div>
     </fieldset>
 
+    
+    <fieldset id="stateW4">
+      <legend>State withholding: <span id="stName">your state</span></legend>
+      <div id="stNone" class="notice soft" hidden><p>Your state has no state income tax on wages, so there is no state withholding form.</p></div>
+      <div id="stFields">
+        <div class="row">
+          <div class="c6"><label class="f" for="stFiling">State filing status</label><select id="stFiling" name="stateW4.filingStatus" data-req><option value="">Choose</option><option value="same">Same as federal</option><option value="single">Single</option><option value="married">Married</option><option value="married_higher">Married, withhold at single rate</option><option value="hoh">Head of household</option></select><div class="errmsg">Choose one.</div></div>
+          <div class="c6"><label class="f" for="stAllow">Allowances or exemptions claimed</label><input type="number" id="stAllow" name="stateW4.allowances" min="0" max="30" value="0" inputmode="numeric"></div>
+        </div>
+        <p class="hint" id="stExtraLine"></p>
+      </div>
+    </fieldset>
     <h2 class="doc-h" style="font-size:22px;margin-top:26px">Form W-4 (2027)</h2>
 <div class="w4" data-notranslate>
 <p><span class="w4-en">The words in each step are the IRS's own, from the</span><span class="w4-es" lang="es">Las palabras de cada paso son las del IRS, del</span> <a href="https://www.irs.gov/pub/irs-prior/fw4--2027.pdf" target="_blank" rel="noopener"><span class="w4-en">official 2027 Form W-4 (PDF, with every worksheet)</span><span class="w4-es" lang="es">Formulario W-4 oficial de 2027 (PDF, con todas las hojas de trabajo)</span></a>.</p>
@@ -872,17 +884,6 @@ html[lang="es"] .es-only{display:block}
 <div class="tip" id="exemptIf" lang="en" style="margin-top:12px"><p data-irsx>You may claim exemption from withholding for 2027 if you meet both of the following conditions:</p><ul><li data-irsx>you had no federal income tax liability in 2026 and</li><li data-irsx>you expect to have no federal income tax liability in 2027.</li></ul><p data-irsx>You had no federal income tax liability in 2026 if (1) your total tax on line 24a on your 2026 Form 1040 or 1040-SR is zero (or less than the sum of lines 27a, 28, 29, and 30), or (2) you were not required to file a return because your income was below the filing threshold for your correct filing status.</p></div>
 <details><summary><span class="w4-en">Our help in plain words (not part of the IRS form)</span><span class="w4-es" lang="es">Nuestra ayuda en palabras sencillas (no es parte del formulario del IRS)</span></summary><p><span class="w4-en">Check this box only if both conditions are true for you. Then no federal income tax is taken from your pay, and you leave Steps 1(c) to 4 blank. To stay exempt you give a new W-4 by February 15, 2028. Most people do not qualify. This box does not cover state income tax.</span><span class="w4-es" lang="es">Marque esta casilla solo si las dos condiciones son ciertas: no tuvo obligación de impuesto federal sobre los ingresos en 2026 y espera no tenerla en 2027. Entonces no se retiene impuesto federal sobre los ingresos de su pago, y deja en blanco los Pasos 1(c) a 4. Para seguir exento, entregue un W-4 nuevo a más tardar el 15 de febrero de 2028. La mayoría de las personas no califica. Esta casilla no cubre el impuesto estatal.</span></p></details>
 </fieldset></div>
-    <fieldset id="stateW4">
-      <legend>State withholding: <span id="stName">your state</span></legend>
-      <div id="stNone" class="notice soft" hidden><p>Your state has no state income tax on wages, so there is no state withholding form.</p></div>
-      <div id="stFields">
-        <div class="row">
-          <div class="c6"><label class="f" for="stFiling">State filing status</label><select id="stFiling" name="stateW4.filingStatus" data-req><option value="">Choose</option><option value="same">Same as federal</option><option value="single">Single</option><option value="married">Married</option><option value="married_higher">Married, withhold at single rate</option><option value="hoh">Head of household</option></select><div class="errmsg">Choose one.</div></div>
-          <div class="c6"><label class="f" for="stAllow">Allowances or exemptions claimed</label><input type="number" id="stAllow" name="stateW4.allowances" min="0" max="30" value="0" inputmode="numeric"></div>
-        </div>
-        <p class="hint" id="stExtraLine"></p>
-      </div>
-    </fieldset>
     <fieldset>
       <legend><span data-irs data-notranslate lang="en">Step 5: Sign Here</span></legend>
       <div data-group="perjury" data-req><label class="choice box"><input type="checkbox" name="w4.perjury" value="yes" data-nosave><span class="mark"></span><span><b data-irs data-notranslate lang="en">Under penalties of perjury, I declare that this certificate, to the best of my knowledge and belief, is true, correct, and complete.</b><span class="d w4-es" lang="es" data-notranslate>Bajo pena de perjurio, declaro haber examinado este certificado, y que, a mi leal saber y entender, es verídico, correcto y completo.</span></span></label>
