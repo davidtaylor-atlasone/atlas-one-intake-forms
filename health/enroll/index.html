@@ -211,6 +211,22 @@ input::placeholder{color:var(--navy-50)}
   .doclist .who{grid-column:2}
 }
 
+/* Form W-4 in the IRS's own words, our help apart from it (2026-12-23) */
+html:not([lang=es]) .w4-es,html[lang=es] .w4-en{display:none}
+.w4 p,.w4 ul{margin:0 0 12px;font-size:16px;overflow-wrap:anywhere}
+.w4 ul{padding-left:22px}
+.w4 .part{border-left:3px solid var(--mist);padding-left:12px}
+.w4 .tip{border:1px solid var(--navy-12);border-radius:12px;background:#fff;padding:12px 14px;margin-bottom:12px}
+.w4 .tip p:last-child,.w4 .tip ul:last-child{margin-bottom:0}
+.w4 .amt{max-width:320px;margin:0 0 18px}
+.w4 .choice > span{min-width:0;overflow-wrap:anywhere}
+.w4 .choice a{position:relative;z-index:1}
+.w4 .choice:has(input:disabled){opacity:.55;cursor:not-allowed}
+.w4 input:disabled{background:var(--mist);cursor:not-allowed}
+.w4 details{background:var(--mist);border-radius:12px;padding:0 14px;margin:0 0 6px}
+.w4 summary{min-height:44px;padding:11px 0;font-size:14px;font-weight:700;cursor:pointer}
+.w4 details p{font-size:15px;padding-bottom:12px;margin:0}
+
 /* r5 additions */
 .progress{grid-template-columns:repeat(9,1fr)}
 .save-note{font-size:13px;color:var(--navy-70);margin:0 0 18px}
@@ -811,38 +827,51 @@ html[lang="es"] .es-only{display:block}
     </fieldset>
 
     <h2 class="doc-h" style="font-size:22px;margin-top:26px">Form W-4 (2027)</h2>
-    <fieldset data-group="fstatus" data-req>
-      <legend>Step 1(c): Filing status</legend>
-      <div class="choices">
-        <label class="choice"><input type="radio" name="w4.filingStatus" value="single"><span class="mark"></span><span><b>Single or Married filing separately</b></span></label>
-        <label class="choice"><input type="radio" name="w4.filingStatus" value="mfj"><span class="mark"></span><span><b>Married filing jointly or Qualifying surviving spouse</b></span></label>
-        <label class="choice"><input type="radio" name="w4.filingStatus" value="hoh"><span class="mark"></span><span><b>Head of household</b><span class="d">Only if you are unmarried and pay more than half the costs of keeping up a home for yourself and a qualifying individual</span></span></label>
-      </div>
-      <div class="errmsg">Choose a filing status.</div>
-    </fieldset>
-    <fieldset>
-      <legend>Step 2: Multiple jobs or spouse works</legend>
-      <label class="choice box"><input type="checkbox" name="w4.multipleJobs" value="yes"><span class="mark"></span><span><b>Check if there are only two jobs total</b><span class="d">Box 2(c): you hold more than one job at a time, or you are married filing jointly and your spouse also works, and the other job pays about the same. Otherwise use the IRS estimator and add the extra amount in the payroll step.</span></span></label>
-    </fieldset>
-    <fieldset>
-      <legend>Step 3: Dependents and other credits</legend>
-      <p class="fs-note">Only if your total income will be <span id="limS"></span> or less (<span id="limJ"></span> or less if married filing jointly).</p>
-      <div class="row">
-        <div class="c4"><label class="f" for="kids">Qualifying children under 17</label><input type="number" id="kids" name="w4.childrenUnder17" min="0" max="20" value="0" inputmode="numeric"><div class="hint">Times <span id="ccAmt"></span> each</div></div>
-        <div class="c4"><label class="f" for="otherDeps">Other dependents</label><input type="number" id="otherDeps" name="w4.otherDependents" min="0" max="20" value="0" inputmode="numeric"><div class="hint">Times <span id="odAmt"></span> each</div></div>
-        <div class="c4"><label class="f" for="otherCredits">Other credits <span class="opt">($)</span></label><input type="number" id="otherCredits" name="w4.otherCredits" min="0" step="1" value="0" inputmode="numeric"></div>
-      </div>
-      <div class="calc"><span>Step 3 total</span><span id="step3Total">$0</span></div>
-    </fieldset>
-    <fieldset>
-      <legend>Step 4: Other adjustments <span class="opt small muted" style="font-weight:400">(optional)</span></legend>
-      <div class="row">
-        <div class="c4"><label class="f" for="otherIncome">4(a) Other income, not from jobs <span class="opt">($ a year)</span></label><input type="number" id="otherIncome" name="w4.otherIncome" min="0" step="1" value="0" inputmode="numeric"></div>
-        <div class="c4"><label class="f" for="deductions">4(b) Deductions <span class="opt">($ a year, from the worksheet)</span></label><input type="number" id="deductions" name="w4.deductions" min="0" step="1" value="0" inputmode="numeric"></div>
-        <div class="c4"><label class="f">4(c) Extra withholding <span class="opt">(each pay period)</span></label><div class="calc" style="font-weight:600" id="w4Extra">$0.00, from your payroll answers</div></div>
-      </div>
-      <label class="choice box"><input type="checkbox" id="exempt" name="w4.exempt" value="yes"><span class="mark"></span><span><b>Claim exemption from withholding</b><span class="d">Only if you had no federal income tax liability last year and expect none this year. An exemption must be renewed each year by February 15.</span></span></label>
-    </fieldset>
+<div class="w4" data-notranslate>
+<p><span class="w4-en">The words in each step are the IRS's own, from the</span><span class="w4-es" lang="es">Las palabras de cada paso son las del IRS, del</span> <a href="https://www.irs.gov/pub/irs-prior/fw4--2027.pdf" target="_blank" rel="noopener"><span class="w4-en">official 2027 Form W-4 (PDF, with every worksheet)</span><span class="w4-es" lang="es">Formulario W-4 oficial de 2027 (PDF, con todas las hojas de trabajo)</span></a>.</p>
+<p class="w4-es" lang="es">El IRS todavía no publica el W-4 de 2027 en español. Por eso los pasos están en inglés, con nuestra ayuda en español en cada uno.</p>
+<fieldset data-group="nra" data-req><legend><span class="w4-en">Are you a nonresident alien for U.S. income tax?</span><span class="w4-es" lang="es">¿Es usted extranjero no residente para el impuesto sobre los ingresos de EE. UU.?</span></legend><p id="nraHelp"><span class="w4-en">This is only about income tax. It does not ask if you may work here. It means you are not a U.S. citizen and you do not meet the IRS green card test or substantial presence test. Not sure? Read Notice 1392 first, or ask a tax preparer.</span><span class="w4-es" lang="es">Esto es solo sobre el impuesto. No pregunta si usted puede trabajar aquí. Significa que no es ciudadano de EE. UU. y no cumple la prueba de la tarjeta verde ni la prueba de presencia sustancial del IRS. ¿No está seguro? Lea primero el Aviso 1392 o pregunte a un preparador de impuestos.</span></p><p><a href="https://www.irs.gov/pub/irs-pdf/n1392.pdf" target="_blank" rel="noopener"><span class="w4-en">IRS Notice 1392: how nonresident aliens fill in Form W-4 (PDF)</span><span class="w4-es" lang="es">Aviso 1392 del IRS: cómo llena el Formulario W-4 un extranjero no residente (PDF en inglés)</span></a></p><div class="choices" role="radiogroup" aria-describedby="nraHelp"><label class="choice"><input type="radio" name="w4.nonresident" value="no" data-sensitive><span class="mark"></span><span><b><span class="w4-en">No</span><span class="w4-es" lang="es">No</span></b><span class="d"><span class="w4-en">Most people</span><span class="w4-es" lang="es">La mayoría de las personas</span></span></span></label><label class="choice"><input type="radio" name="w4.nonresident" value="yes" data-sensitive><span class="mark"></span><span><b><span class="w4-en">Yes, I am a nonresident alien</span><span class="w4-es" lang="es">Sí, soy extranjero no residente</span></b></span></label></div><div class="errmsg"><span class="w4-en">Choose one.</span><span class="w4-es" lang="es">Elija una opción.</span></div><div class="notice soft" id="nraSteps" role="status" style="margin-top:14px" hidden><p><b><span class="w4-en">Read Notice 1392 before you go on. What changes on your W-4:</span><span class="w4-es" lang="es">Lea el Aviso 1392 antes de seguir. Lo que cambia en su W-4:</span></b></p><ul><li><span class="w4-en">We write Nonresident Alien below Step 4(c), so payroll adds the step the IRS requires.</span><span class="w4-es" lang="es">Escribimos Nonresident Alien debajo del Paso 4(c) para que la nómina agregue el paso que exige el IRS.</span></li><li><span class="w4-en">Your filing status is Single or Married filing separately, even if you are married.</span><span class="w4-es" lang="es">Su estado civil para la declaración es Soltero o Casado que declara por separado, aunque esté casado.</span></li><li><span class="w4-en">You cannot claim exempt on this form.</span><span class="w4-es" lang="es">No puede reclamar exención en este formulario.</span></li><li><span class="w4-en">You need a Social Security number. The IRS does not take an ITIN on this form.</span><span class="w4-es" lang="es">Necesita un número de Seguro Social. El IRS no acepta un ITIN en este formulario.</span></li><li><span class="w4-en">Do you have two jobs? Count only your own jobs. Notice 1392 says which job's W-4 gets this mark and which one does not.</span><span class="w4-es" lang="es">¿Tiene dos trabajos? Cuente solo sus propios trabajos. El Aviso 1392 dice en cuál W-4 va esta marca y en cuál no.</span></li><li><span class="w4-en">Leave children and dependents blank unless you are from Canada, Mexico, South Korea or India and Notice 1392 says you may claim them.</span><span class="w4-es" lang="es">Deje en blanco hijos y dependientes, salvo que sea de Canadá, México, Corea del Sur o India y el Aviso 1392 diga que puede reclamarlos.</span></li><li><span class="w4-en">Do you claim a tax treaty exemption for this pay? Stop here and call us. You need IRS Form 8233, which is used instead of a W-4.</span><span class="w4-es" lang="es">¿Reclama una exención por tratado para este pago? Deténgase aquí y llámenos. Necesita el Formulario 8233 del IRS, que se usa en lugar del W-4.</span></li><li><span class="w4-en">Some states have their own rule. Check your state form's instructions before you sign it.</span><span class="w4-es" lang="es">Algunos estados tienen su propia regla. Revise las instrucciones del formulario de su estado antes de firmarlo.</span></li></ul></div></fieldset>
+<div class="notice soft" id="exemptOn" role="status" hidden><p><span class="w4-en">You checked Exempt from withholding, so Steps 1(c) to 4 stay blank. To use them, uncheck that box below Step 4(c).</span><span class="w4-es" lang="es">Marcó la exención de la retención, así que los Pasos 1(c) a 4 quedan en blanco. Para usarlos, desmarque esa casilla debajo del Paso 4(c).</span></p></div>
+<fieldset data-group="fstatus" data-req><legend><span class="w4-en">Step 1(c): Filing status</span><span class="w4-es" lang="es">Paso 1(c): Estado civil para la declaración</span></legend><div class="choices"><label class="choice"><input type="radio" name="w4.filingStatus" value="single"><span class="mark"></span><span data-irs lang="en">Single or Married filing separately</span></label><label class="choice"><input type="radio" name="w4.filingStatus" value="mfj"><span class="mark"></span><span data-irs lang="en">Married filing jointly or Qualifying surviving spouse</span></label><label class="choice"><input type="radio" name="w4.filingStatus" value="hoh"><span class="mark"></span><span data-irs lang="en">Head of household (Check only if you’re unmarried and pay more than half the costs of keeping up a home for yourself and a qualifying individual.)</span></label></div><div class="errmsg"><span class="w4-en">Choose a filing status.</span><span class="w4-es" lang="es">Elija un estado civil para la declaración.</span></div></fieldset>
+<p data-irs lang="en"><strong>Caution:</strong> To claim certain credits or deductions on your tax return, you (and/or your spouse if married filing jointly) are required to have a social security number valid for employment. See <a href="https://www.irs.gov/pub/irs-prior/fw4--2027.pdf#page=3" target="_blank" rel="noopener">pages 3 and 4</a> for more information.</p>
+<div class="tip"><p data-irs lang="en"><strong>TIP:</strong> Consider using the estimator at <a href="https://www.irs.gov/W4App" target="_blank" rel="noopener">www.irs.gov/W4App</a> to determine the most accurate withholding for the rest of the year if you:</p><ul><li data-irs lang="en">are completing this form after the beginning of the year;</li><li data-irs lang="en">expect to work only part of the year; or</li><li data-irs lang="en">have changes during the year in your marital status, number of jobs for you (and/or your spouse if married filing jointly), dependents, other income (not from jobs), deductions, or credits.</li></ul><p data-irs lang="en">Have your most recent pay stub(s) from this year available when using the estimator. At the beginning of next year, use the estimator again to recheck your withholding.</p></div>
+<p data-irs lang="en"><strong>Complete Steps 2–4 ONLY if they apply to you; otherwise, skip to Step 5.</strong> See <a href="https://www.irs.gov/pub/irs-prior/fw4--2027.pdf#page=3" target="_blank" rel="noopener">pages 3 and 4</a> for more information on each step, who can claim exemption from withholding, and when to use the estimator at <a href="https://www.irs.gov/W4App" target="_blank" rel="noopener">www.irs.gov/W4App</a>.</p>
+<details><summary><span class="w4-en">Our help in plain words (not part of the IRS form)</span><span class="w4-es" lang="es">Nuestra ayuda en palabras sencillas (no es parte del formulario del IRS)</span></summary><p><span class="w4-en">Pick the filing status you expect to use on your 2027 tax return. If you have one job and nothing special to add, you can skip Steps 2 to 4 and sign. The estimator is a free IRS tool that works out the best answers for you.</span><span class="w4-es" lang="es">Elija el estado civil que espera usar en su declaración de impuestos de 2027. Para pedir ciertos créditos o deducciones, usted (y su cónyuge si declaran juntos) necesita un número de Seguro Social válido para trabajar. Si tiene un solo trabajo y nada especial que agregar, puede saltar los Pasos 2 a 4 y firmar. El estimador es una herramienta gratis del IRS. Le ayuda si empieza a mitad de año, trabaja solo parte del año, o cambian su estado civil, trabajos, dependientes, otros ingresos, deducciones o créditos.</span></p></details>
+<fieldset style="margin-top:22px"><legend><span data-irs lang="en">Step 2: Multiple Jobs or Spouse Works</span></legend>
+<p data-irs lang="en">Complete this step if you (1) hold more than one job at a time, or (2) are married filing jointly and your spouse also works. The correct amount of withholding depends on income earned from all of these jobs.</p>
+<p data-irs lang="en">Do <strong>only one</strong> of the following.</p>
+<p class="part" data-irs lang="en"><strong>(a)</strong> Use the estimator at <a href="https://www.irs.gov/W4App" target="_blank" rel="noopener">www.irs.gov/W4App</a> for the most accurate withholding for this step (and Steps 3–4). If you or your spouse have self-employment income, use this option; <strong>or</strong></p>
+<p class="part" data-irs lang="en"><strong>(b)</strong> Use the <a href="https://www.irs.gov/pub/irs-prior/fw4--2027.pdf#page=4" target="_blank" rel="noopener">Multiple Jobs Worksheet on page 4</a> and enter the result in Step 4(c) below; <strong>or</strong></p>
+<label class="choice box"><input type="checkbox" name="w4.multipleJobs" value="yes"><span class="mark"></span><span data-irs lang="en"><strong>(c)</strong> If there are only two jobs total, you may check this box. Do the same on Form W-4 for the other job. This option is generally more accurate than Step 2(b) if pay at the lower paying job is more than half of the pay at the higher paying job. Otherwise, Step 2(b) is more accurate</span></label>
+<div style="height:12px"></div>
+<p data-irs lang="en"><strong>Complete Steps 3–4(b) on Form W-4 for only ONE of these jobs.</strong> Leave those steps blank for the other jobs. (Your withholding will be most accurate if you complete Steps 3–4(b) on the Form W-4 for the highest paying job.)</p>
+<details><summary><span class="w4-en">Our help in plain words (not part of the IRS form)</span><span class="w4-es" lang="es">Nuestra ayuda en palabras sencillas (no es parte del formulario del IRS)</span></summary><p><span class="w4-en">Skip this step if you have one job and no working spouse. Two jobs in total? Check the box in (c), and check it on the W-4 for the other job too. Three or more jobs, or one that pays much less than the other? Use the estimator or the worksheet, and type the amount in Step 4(c).</span><span class="w4-es" lang="es">Este paso es para quien tiene más de un trabajo a la vez, o está casado, declara en conjunto y su cónyuge también trabaja. Haga solo una de estas tres cosas: (a) usar el estimador del IRS, la opción más exacta y la que debe usar si hay ingresos de trabajo por cuenta propia; (b) llenar la hoja de trabajo y escribir el resultado en el Paso 4(c); o (c) si solo hay dos trabajos en total, marcar la casilla, y marcarla también en el W-4 del otro trabajo. La opción (c) funciona mejor cuando el trabajo que paga menos paga más de la mitad que el otro. Llene los Pasos 3 a 4(b) en el W-4 de un solo trabajo, el que paga más.</span></p></details>
+</fieldset>
+<fieldset><legend><span data-irs lang="en">Step 3: Credits</span></legend>
+<p data-irs lang="en">If your total income will be $200,000 or less ($400,000 or less if married filing jointly):</p>
+<p class="part" data-irs lang="en"><strong>(a)</strong> Multiply the number of qualifying children under age 17 by $2,300</p>
+<div class="amt"><label class="f" for="kids"><span class="w4-en">How many qualifying children under 17?</span><span class="w4-es" lang="es">¿Cuántos hijos calificados menores de 17 años?</span></label><input type="number" id="kids" name="w4.childrenUnder17" min="0" max="20" step="1" value="0" inputmode="numeric"></div>
+<p class="part" data-irs lang="en"><strong>(b)</strong> Multiply the number of other dependents by $500</p>
+<div class="amt"><label class="f" for="otherDeps"><span class="w4-en">How many other dependents?</span><span class="w4-es" lang="es">¿Cuántos otros dependientes?</span></label><input type="number" id="otherDeps" name="w4.otherDependents" min="0" max="20" step="1" value="0" inputmode="numeric"></div>
+<p class="part" data-irs lang="en">If you do not expect to claim any other credits, add the amounts from Steps 3(a) and 3(b) and enter the total here. Otherwise, use the <a href="https://www.irs.gov/pub/irs-prior/fw4--2027.pdf#page=5" target="_blank" rel="noopener">Credits Worksheet on pages 5 and 6</a></p>
+<div class="amt"><label class="f" for="otherCredits"><span class="w4-en">Other credits for the year ($, optional)</span><span class="w4-es" lang="es">Otros créditos del año ($, opcional)</span></label><input type="number" id="otherCredits" name="w4.otherCredits" min="0" step="1" value="0" inputmode="numeric"></div>
+<div class="calc"><span><span class="w4-en">Step 3 total. We add it for you.</span><span class="w4-es" lang="es">Total del Paso 3. Nosotros lo sumamos.</span></span><span id="step3Total">$0</span></div><div style="height:12px"></div>
+<details><summary><span class="w4-en">Our help in plain words (not part of the IRS form)</span><span class="w4-es" lang="es">Nuestra ayuda en palabras sencillas (no es parte del formulario del IRS)</span></summary><p><span class="w4-en">Type how many children and other dependents you have and we do the math: $2,300 for each child under 17, $500 for each other dependent. You may also add other credits you expect this year, such as education credits, in dollars. Fill this in on the W-4 for one job only.</span><span class="w4-es" lang="es">Es para ingresos totales de $200,000 o menos ($400,000 o menos si está casado y declara en conjunto). Escriba cuántos hijos y otros dependientes tiene y nosotros hacemos la suma: $2,300 por cada hijo calificado menor de 17 años y $500 por cada otro dependiente. También puede agregar, en dólares, otros créditos que espera este año, como los de educación.</span></p></details>
+</fieldset>
+<fieldset><legend><span data-irs lang="en">Step 4: Other Adjustments</span></legend>
+<p class="part" data-irs lang="en"><strong>(a)</strong> <strong>Other income (not from jobs).</strong> If you want tax withheld for other income you expect this year that won’t have withholding, enter the total expected amount of other income here. This may include self-employment, interest, dividends, and retirement income</p>
+<div class="amt"><label class="f" for="otherIncome"><span class="w4-en">4(a) Other income ($ for the year)</span><span class="w4-es" lang="es">4(a) Otros ingresos ($ del año)</span></label><input type="number" id="otherIncome" name="w4.otherIncome" min="0" step="1" value="0" inputmode="numeric"></div>
+<p class="part" data-irs lang="en"><strong>(b)</strong> <strong>Deductions.</strong> Use the <a href="https://www.irs.gov/pub/irs-prior/fw4--2027.pdf#page=7" target="_blank" rel="noopener">Deductions Worksheet on page 7</a> to determine the amount of deductions you may claim, which will reduce your withholding. (If you skip this line, your withholding will be based on the standard deduction.) Enter the result here</p>
+<div class="amt"><label class="f" for="deductions"><span class="w4-en">4(b) Deductions ($ from the worksheet)</span><span class="w4-es" lang="es">4(b) Deducciones ($ de la hoja de trabajo)</span></label><input type="number" id="deductions" name="w4.deductions" min="0" step="1" value="0" inputmode="numeric"></div>
+<p class="part" data-irs lang="en"><strong>(c)</strong> <strong>Extra withholding.</strong> Enter any additional tax you want withheld each pay period</p>
+<div id="w4ExtraOwn" hidden><div class="amt"><label class="f" for="w4c"><span class="w4-en">4(c) Extra withholding ($ each paycheck)</span><span class="w4-es" lang="es">4(c) Retención adicional ($ de cada pago)</span></label><input type="number" id="w4c" name="w4.extraOwn" min="0" step="1" value="0" inputmode="numeric"></div></div><div id="w4ExtraCalc"><div class="calc"><span><span class="w4-en">4(c) Extra withholding each paycheck, from your payroll answers</span><span class="w4-es" lang="es">4(c) Retención adicional de cada pago, de sus respuestas de nómina</span></span><span id="w4Extra">$0.00</span></div><p style="margin-top:8px"><button type="button" class="btn ghost" style="min-height:44px;padding:8px 16px" data-goto="payroll"><span class="w4-en">Change the 4(c) amount</span><span class="w4-es" lang="es">Cambiar la cantidad de 4(c)</span></button></p></div>
+<details><summary><span class="w4-en">Our help in plain words (not part of the IRS form)</span><span class="w4-es" lang="es">Nuestra ayuda en palabras sencillas (no es parte del formulario del IRS)</span></summary><p><span class="w4-en">All three are optional. (a) Money you expect this year with no tax taken out, such as interest. (b) Only if you expect more than the standard deduction: the amount from the worksheet. (c) Extra dollars you want taken from each paycheck.</span><span class="w4-es" lang="es">Las tres partes son opcionales. (a) Dinero que espera recibir este año sin retención de impuestos, como intereses, dividendos o jubilación. (b) Solo si espera más que la deducción estándar: la cantidad de la hoja de trabajo. Si la deja en blanco, se usa la deducción estándar. (c) Dólares adicionales que quiere que se retengan de cada pago.</span></p></details>
+</fieldset>
+<fieldset><legend><span data-irs lang="en">Exempt from withholding</span></legend><p id="noExempt" hidden><b><span class="w4-en">A nonresident alien cannot claim exempt on Form W-4, so this box is closed.</span><span class="w4-es" lang="es">Un extranjero no residente no puede reclamar exención en el Formulario W-4, por eso esta casilla está cerrada.</span></b></p>
+<label class="choice box"><input type="checkbox" id="exempt" name="w4.exempt" aria-describedby="exemptIf" value="yes"><span class="mark"></span><span data-irs lang="en">I claim exemption from withholding for 2027, and I certify that I meet <strong>both</strong> of the conditions for exemption for 2027. See <a href="https://www.irs.gov/pub/irs-prior/fw4--2027.pdf#page=3" target="_blank" rel="noopener">Exemption from withholding on page 3</a>. I understand I will need to submit a new Form W-4 for 2028</span></label>
+<div class="tip" id="exemptIf" lang="en" style="margin-top:12px"><p data-irsx>You may claim exemption from withholding for 2027 if you meet both of the following conditions:</p><ul><li data-irsx>you had no federal income tax liability in 2026 and</li><li data-irsx>you expect to have no federal income tax liability in 2027.</li></ul><p data-irsx>You had no federal income tax liability in 2026 if (1) your total tax on line 24a on your 2026 Form 1040 or 1040-SR is zero (or less than the sum of lines 27a, 28, 29, and 30), or (2) you were not required to file a return because your income was below the filing threshold for your correct filing status.</p></div>
+<details><summary><span class="w4-en">Our help in plain words (not part of the IRS form)</span><span class="w4-es" lang="es">Nuestra ayuda en palabras sencillas (no es parte del formulario del IRS)</span></summary><p><span class="w4-en">Check this box only if both conditions are true for you. Then no federal income tax is taken from your pay, and you leave Steps 1(c) to 4 blank. To stay exempt you give a new W-4 by February 15, 2028. Most people do not qualify. This box does not cover state income tax.</span><span class="w4-es" lang="es">Marque esta casilla solo si las dos condiciones son ciertas: no tuvo obligación de impuesto federal sobre los ingresos en 2026 y espera no tenerla en 2027. Entonces no se retiene impuesto federal sobre los ingresos de su pago, y deja en blanco los Pasos 1(c) a 4. Para seguir exento, entregue un W-4 nuevo a más tardar el 15 de febrero de 2028. La mayoría de las personas no califica. Esta casilla no cubre el impuesto estatal.</span></p></details>
+</fieldset></div>
     <fieldset id="stateW4">
       <legend>State withholding: <span id="stName">your state</span></legend>
       <div id="stNone" class="notice soft" hidden><p>Your state has no state income tax on wages, so there is no state withholding form.</p></div>
@@ -855,8 +884,8 @@ html[lang="es"] .es-only{display:block}
       </div>
     </fieldset>
     <fieldset>
-      <legend>Sign your W-4 (Step 5)</legend>
-      <div data-group="perjury" data-req><label class="choice box"><input type="checkbox" name="w4.perjury" value="yes" data-nosave><span class="mark"></span><span><b>Under penalties of perjury, I declare that this certificate, to the best of my knowledge and belief, is true, correct, and complete.</b></span></label>
+      <legend><span data-irs data-notranslate lang="en">Step 5: Sign Here</span></legend>
+      <div data-group="perjury" data-req><label class="choice box"><input type="checkbox" name="w4.perjury" value="yes" data-nosave><span class="mark"></span><span><b data-irs data-notranslate lang="en">Under penalties of perjury, I declare that this certificate, to the best of my knowledge and belief, is true, correct, and complete.</b><span class="d w4-es" lang="es" data-notranslate>Bajo pena de perjurio, declaro haber examinado este certificado, y que, a mi leal saber y entender, es verídico, correcto y completo.</span></span></label>
       <div class="errmsg">Check the box to sign.</div></div>
       <div class="row" style="margin-top:12px"><div class="c8"><label class="f" for="w4Sig">Type your full legal name</label><input type="text" id="w4Sig" name="w4.signedName" data-req data-v="sigmatch" data-nosave><div class="errmsg">Type your name as entered for Owner 1.</div></div></div>
     </fieldset>
@@ -1624,6 +1653,8 @@ window.HP_ES = {
     ['Married filing jointly or Qualifying surviving spouse', 'Casado que declara en conjunto o cónyuge sobreviviente que califica'],
     ['Head of household', 'Cabeza de familia'],
     ['Only if you are unmarried and pay more than half the costs of keeping up a home for yourself and a qualifying individual', 'Solo si no está casado y paga más de la mitad de los costos de mantener un hogar para usted y una persona que califica'],
+    ['Nonresident alien', 'Extranjero no residente'],
+    ['Exempt from withholding', 'Exento de la retención'],
     ['Choose a filing status.', 'Elija un estado civil para la declaración.'],
     ['Step 2: Multiple jobs or spouse works', 'Paso 2: Varios trabajos o su cónyuge trabaja'],
     ['Check if there are only two jobs total', 'Marque si hay solo dos trabajos en total'],
@@ -2262,6 +2293,8 @@ window.HP_ES = {
     LANG = l === 'es' ? 'es' : 'en';
     document.documentElement.lang = LANG;
     document.title = LANG === 'es' ? 'Inscripción HealtheMe | Atlas One' : 'HealtheMe onboarding | Atlas One';
+    // No Spanish W-4 from the IRS for this year yet: the form's words stay in English, with our Spanish help open beside them.
+    $$('.w4 details').forEach(function(d){ d.open = LANG === 'es'; });
     $$('.lang-switch button').forEach(function(b){ b.setAttribute('aria-pressed', String(b.getAttribute('data-lang') === LANG)); });
     try { localStorage.setItem('a1hp-lang', LANG); } catch(e){}
     swapTree(document.body);
@@ -2283,10 +2316,6 @@ window.HP_ES = {
   });
   $$('[data-cutoff]').forEach(function(s){ s.textContent = ordinal(C.monthlyCutoffDay); });
   $$('[data-book]').forEach(function(a){ a.href = C.bookingUrl; a.target = '_blank'; a.rel = 'noopener'; });
-  $('#ccAmt').textContent = money0(C.w4.childCredit);
-  $('#odAmt').textContent = money0(C.w4.otherDependent);
-  $('#limS').textContent = money0(C.w4.incomeLimitSingle);
-  $('#limJ').textContent = money0(C.w4.incomeLimitJoint);
 
   /* prices, word for word from prices.json V18 */
   function priceLi(k){ var p = C.prices[k]; return '<li>' + esc(p.label) + ': <span class="p">' + esc(p.price) + '</span></li>'; }
@@ -2821,9 +2850,10 @@ window.HP_ES = {
     $('#homeBlock').hidden = raw('owner.homeSame') !== 'no';
     var nm = [raw('owners.0.firstName'), raw('owners.0.middleInitial'), raw('owners.0.lastName')].filter(Boolean).join(' ');
     $('#prefillBox').innerHTML = RESUME ? '<b>Your W-4 and I-9 use the details below.</b>' : '<b>From your owner answers</b> <button type="button" class="btn ghost" style="min-height:36px;padding:6px 14px;margin-left:8px" data-goto="owners">Edit</button><dl style="margin-top:8px"><dt>Name</dt><dd>' + esc(nm || 'Not given') + '</dd><dt>Date of birth</dt><dd>' + esc(raw('owners.0.dob') || 'Not given') + '</dd><dt>Social Security number</dt><dd>' + esc(mask(raw('owners.0.ssn')) || (ASSIST ? 'Added by the owner' : 'Not given')) + '</dd><dt>Email</dt><dd>' + esc(raw('owners.0.email') || 'Not given') + '</dd><dt>Phone</dt><dd>' + esc(raw('owners.0.phone') || 'Not given') + '</dd></dl>';
-    var s3 = (+$('#kids').value || 0) * C.w4.childCredit + (+$('#otherDeps').value || 0) * C.w4.otherDependent + (+$('#otherCredits').value || 0);
+    w4Rules();
+    var s3 = w4Exempt() ? 0 : (+$('#kids').value || 0) * C.w4.childCredit + (+$('#otherDeps').value || 0) * C.w4.otherDependent + (+$('#otherCredits').value || 0);
     $('#step3Total').textContent = money0(s3);
-    $('#w4Extra').textContent = money(+raw('payroll.extraFederal') || 0) + ', from your payroll answers';
+    $('#w4Extra').textContent = money(w4Extra());
     var st = homeAddress().state || ws;
     $('#stName').textContent = STATES[st] || 'your state';
     var none = C.noIncomeTaxStates.indexOf(st) >= 0;
@@ -2867,6 +2897,25 @@ window.HP_ES = {
       });
     }
     return b;
+  }
+  /* Form W-4: exempt leaves Steps 1(c) to 4 blank (the form says so), and a nonresident alien is Single, never exempt (IRS Notice
+     1392). The nonresident answer is the owner's own: no box is picked for them, and it is never saved on the device. */
+  function w4Exempt(){ return !!raw('w4.exempt'); }
+  function w4HasPayroll(){ return STEPS.indexOf('payroll') >= 0; }
+  function w4Extra(){ return w4Exempt() ? 0 : +(w4HasPayroll() ? raw('payroll.extraFederal') : $('#w4c').value) || 0; }
+  function w4Rules(){
+    var nra = raw('w4.nonresident') === 'yes', ex = $('#exempt');
+    if (nra) { ex.checked = false; $('[name="w4.filingStatus"][value="single"]').checked = true; }
+    ex.disabled = nra;
+    var off = w4Exempt();
+    $('#nraSteps').hidden = !nra; $('#noExempt').hidden = !nra; $('#exemptOn').hidden = !off;
+    $$('[name="w4.filingStatus"]').forEach(function(r){ r.disabled = off || (nra && r.value !== 'single'); });
+    $$('[name="w4.multipleJobs"],#kids,#otherDeps,#otherCredits,#otherIncome,#deductions,#w4c').forEach(function(e){ e.disabled = off; });
+    // An owner finishing from a private link has no payroll step here, so 4(c) is typed on the W-4 itself.
+    $('#w4ExtraCalc').hidden = !w4HasPayroll(); $('#w4ExtraOwn').hidden = w4HasPayroll();
+    var g = $('[data-group="fstatus"]'); if (off) { g.removeAttribute('data-req'); g.classList.remove('err'); } else g.setAttribute('data-req', '');
+    // "Same as federal" has no meaning when the federal form has no filing status.
+    var st = $('#stFiling'), same = $('option[value="same"]', st); same.disabled = same.hidden = off; if (off && st.value === 'same') st.value = '';
   }
   function validateStep(step){
     var ok = true, first = null;
@@ -3033,7 +3082,7 @@ window.HP_ES = {
     sections.push(['Services and agreements', 'services', [['Services', serviceLines().join('; ')], ['Flow', fi.flow === 'same_sitting' ? 'Signed now, in one sitting' : 'Atlas One agreement now; platform agreement by email after David reviews'], ['Signed', d.agreements.signedHere.map(function(s){ return s.name; }).join(', ') || 'Not yet']]]);
     sections.push(['ID, voided checks and bank', 'uploads', [['Photo ID', FILES.photoId ? 'Added' : 'Missing'], ['Business account', (d.company.bank.name || '') + ' ' + mask(d.company.bank.account) + (FILES.checkBusiness ? ', voided check added' : '')], ['Personal account', d.directDeposit.mode === 'deposit' ? (d.directDeposit.accounts[0].bankName + ' ' + mask(d.directDeposit.accounts[0].account) + (FILES.checkPersonal ? ', voided check added' : '')) : 'No direct deposit']]]);
     var fsL = {single:'Single or Married filing separately', mfj:'Married filing jointly or Qualifying surviving spouse', hoh:'Head of household'}[d.w4.filingStatus];
-    sections.push(['W-4 and I-9', 'personal', [['SSN', mask(d.owner.ssn)], ['Home address', fmtAddr(d.owner.homeAddress)], ['Filing status', fsL], ['Two jobs box', d.w4.multipleJobs ? 'Checked' : 'No'], ['Step 3 total', money0(d.w4.step3Total)], ['Extra withholding (4c)', money(d.w4.extraWithholding)], ['State', d.stateW4.noIncomeTax ? 'No state income tax' : label('#stFiling')], ['I-9 status', {citizen:'U.S. citizen', national:'Noncitizen national', lpr:'Lawful permanent resident', alien:'Noncitizen authorized to work'}[d.i9.status] || ''], ['Signed', [d.w4.signedName ? 'W-4' : '', d.i9.signedName ? 'I-9 Section 1' : ''].filter(Boolean).join(' and ')]]]);
+    sections.push(['W-4 and I-9', 'personal', [['SSN', mask(d.owner.ssn)], ['Home address', fmtAddr(d.owner.homeAddress)], ['Nonresident alien', d.w4.nonresident === true ? 'Yes' : d.w4.nonresident === false ? 'No' : ''], ['Filing status', d.w4.exempt ? 'Exempt from withholding' : fsL], ['Two jobs box', d.w4.multipleJobs ? 'Checked' : 'No'], ['Step 3 total', money0(d.w4.step3Total)], ['Extra withholding (4c)', money(d.w4.extraWithholding)], ['State', d.stateW4.noIncomeTax ? 'No state income tax' : label('#stFiling')], ['I-9 status', {citizen:'U.S. citizen', national:'Noncitizen national', lpr:'Lawful permanent resident', alien:'Noncitizen authorized to work'}[d.i9.status] || ''], ['Signed', [d.w4.signedName ? 'W-4' : '', d.i9.signedName ? 'I-9 Section 1' : ''].filter(Boolean).join(' and ')]]]);
     var wv = waiversSigned();
     if (wv.length) sections.splice(1, 0, ['Coverage you waived', wv[wv.length - 1].id === 'waive_redirect' ? 'outside' : 'hmplan', wv.map(function(w){ return [w.id === 'waive_healtheme' ? 'HealtheMe plan' : 'Redirect Health plans', 'Waived, signed by ' + w.typedName]; })]);
     if (HQ && (PATH === 'healtheme' || PATH === 'outside_cost' || FLAGGED)) sections.splice(1, 0, ['Health questions', null, [['Your answers', FLAGGED ? 'Kept private in our secure system. Outside plan option' : 'All No. Not kept anywhere']]]);
@@ -3053,7 +3102,7 @@ window.HP_ES = {
     var o1 = owners[0], addr = homeAddress(), es = raw('company.entityStatus');
     var accounts = raw('directDeposit.mode') === 'deposit' ? [{bankName: raw('directDeposit.accounts.0.bankName'), type: raw('directDeposit.accounts.0.type'), routing: digits(raw('directDeposit.accounts.0.routing')), account: digits(raw('directDeposit.accounts.0.account')), depositType: 'remainder', amount: null}] : [];
     var ws = workState(), st = addr.state || ws, noTax = C.noIncomeTaxStates.indexOf(st) >= 0;
-    var kids = +$('#kids').value || 0, od = +$('#otherDeps').value || 0, oc2 = +$('#otherCredits').value || 0;
+    var kids = w4Exempt() ? 0 : +$('#kids').value || 0, od = w4Exempt() ? 0 : +$('#otherDeps').value || 0, oc2 = w4Exempt() ? 0 : +$('#otherCredits').value || 0;
     var opt = optionalServices();
     var pc = raw('payroll.payCycle'), ddm = raw('directDeposit.mode');
     var setup = (pc === 'Annual' && ddm === 'net_zero') ? 'premium_only' : wantScorp() ? 'scorp_savings' : pc ? 'monthly_payroll' : 'unsure';
@@ -3111,7 +3160,7 @@ window.HP_ES = {
       owner: {firstName: o1.firstName, middleName: o1.middleInitial, lastName: o1.lastName, email: o1.email, phone: o1.phone, dob: o1.dob, ssn: o1.ssn, homeSame: raw('owner.homeSame'), homeAddress: addr},
       payroll: {payCycle: pc, payCycleOther: raw('payroll.payCycleOther'), grossWages: +raw('payroll.grossWages') || 0, grossBasis: raw('payroll.grossBasis'), perCheck: gn.perCheck, annual: gn.annual, extraFederal: +raw('payroll.extraFederal') || 0, extraState: +raw('payroll.extraState') || 0, questions: raw('payroll.questions')},
       employee: {jobTitle: 'Owner', hireDate: start, payFrequency: PERIODS[pc] ? pc : '', compensationType: 'Salary', compensationClassification: 'Exempt', annualSalary: gn.annual, emergency: {name: raw('employee.emergency.name'), phone: digits(raw('employee.emergency.phone')), relationship: raw('employee.emergency.relationship')}},
-      w4: {formYear: C.w4.year, filingStatus: raw('w4.filingStatus'), multipleJobs: !!raw('w4.multipleJobs'), childrenUnder17: kids, otherDependents: od, otherCredits: oc2, step3Total: kids * C.w4.childCredit + od * C.w4.otherDependent + oc2, otherIncome: +$('#otherIncome').value || 0, deductions: +$('#deductions').value || 0, extraWithholding: +raw('payroll.extraFederal') || 0, exempt: !!raw('w4.exempt'), signedName: raw('w4.signedName'), perjuryAttested: !!raw('w4.perjury'), signedAt: raw('w4.signedName') ? nowIso() : ''},
+      w4: {formYear: C.w4.year, nonresident: {yes: true, no: false}[raw('w4.nonresident')], filingStatus: w4Exempt() ? '' : raw('w4.filingStatus'), multipleJobs: !w4Exempt() && !!raw('w4.multipleJobs'), childrenUnder17: kids, otherDependents: od, otherCredits: oc2, step3Total: kids * C.w4.childCredit + od * C.w4.otherDependent + oc2, otherIncome: w4Exempt() ? 0 : +$('#otherIncome').value || 0, deductions: w4Exempt() ? 0 : +$('#deductions').value || 0, extraWithholding: w4Extra(), exempt: !!raw('w4.exempt'), signedName: raw('w4.signedName'), perjuryAttested: !!raw('w4.perjury'), signedAt: raw('w4.signedName') ? nowIso() : ''},
       stateW4: {state: st, noIncomeTax: noTax, filingStatus: noTax ? '' : raw('stateW4.filingStatus'), allowances: noTax ? 0 : (+$('#stAllow').value || 0), additional: noTax ? 0 : (+raw('payroll.extraState') || 0)},
       i9: {formEdition: 'current', lastName: o1.lastName, firstName: o1.firstName, middleInitial: o1.middleInitial, otherLastNames: raw('i9.otherLastNames'), address: addr, dob: o1.dob, ssn: o1.ssn, email: o1.email, phone: o1.phone,
         status: raw('i9.status'), uscisNumber: val('i9.uscisNumber'), workAuthExpires: val('i9.workAuthExpires'), docType: val('i9.docType'), docNumber: val('i9.docNumber'), passportCountry: val('i9.passportCountry'),
@@ -3137,6 +3186,7 @@ window.HP_ES = {
     ['stateWithholding','stateUnemployment'].forEach(function(k){ var a = r.company[k]; a.hasLogin = !!(a.username || a.password); delete a.username; delete a.password; });
     r.directDeposit.accounts.forEach(function(a){ a.accountLast4 = l4(a.account); delete a.account; delete a.routing; });
     ['ssn','uscisNumber','docNumber','passportCountry','workAuthExpires'].forEach(function(k){ delete r.i9[k]; });
+    if (r.w4) delete r.w4.nonresident;   // tax residency stays in the secure folder
     Object.keys(r.uploads).forEach(function(k){ var u = r.uploads[k]; if (u && typeof u === 'object') r.uploads[k] = {present: true}; });
     if (r.company.ein && r.company.ein.length === 9) r.company.ein = r.company.ein.slice(0, 2) + '-' + r.company.ein.slice(2);   // shown the IRS way
     r.sensitiveWithheld = true; r.schema = 'atlas-one.health-program.v3';
