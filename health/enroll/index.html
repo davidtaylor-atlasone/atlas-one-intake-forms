@@ -667,8 +667,8 @@ html[lang="es"] .es-only{display:block}
       <legend>Extra withholding <span class="opt small muted" style="font-weight:400">(optional)</span></legend>
       <p class="fs-note">Want more tax taken out of each paycheck? Enter the extra amount. Leave 0 if not.</p>
       <div class="row">
-        <div class="c6"><label class="f" for="xFed">Extra federal withholding <span class="opt">($ each pay period)</span></label><input type="number" id="xFed" name="payroll.extraFederal" min="0" step="1" value="0" inputmode="numeric" data-v="money"><div class="errmsg">Enter 0 or more.</div></div>
-        <div class="c6" id="xStateWrap"><label class="f" for="xState">Extra state withholding <span class="opt">($ each pay period)</span></label><input type="number" id="xState" name="payroll.extraState" min="0" step="1" value="0" inputmode="numeric" data-v="money"><div class="errmsg">Enter 0 or more.</div></div>
+        <div class="c6"><label class="f" for="xFed">Extra federal withholding <span class="opt">($ each pay period)</span></label><input type="number" id="xFed" name="payroll.extraFederal" min="0" step="1" value="0" inputmode="numeric" data-v="money"><div class="errmsg">Type the amount like 150 or 150.50.</div></div>
+        <div class="c6" id="xStateWrap"><label class="f" for="xState">Extra state withholding <span class="opt">($ each pay period)</span></label><input type="number" id="xState" name="payroll.extraState" min="0" step="1" value="0" inputmode="numeric" data-v="money"><div class="errmsg">Type the amount like 150 or 150.50.</div></div>
       </div>
     </fieldset>
     <fieldset data-group="ddMode" data-req>
@@ -850,21 +850,21 @@ html[lang="es"] .es-only{display:block}
 <fieldset><legend><span data-irs lang="en">Step 3: Credits</span></legend>
 <p data-irs lang="en">If your total income will be $200,000 or less ($400,000 or less if married filing jointly):</p>
 <p class="part" data-irs lang="en"><strong>(a)</strong> Multiply the number of qualifying children under age 17 by $2,300</p>
-<div class="amt"><label class="f" for="kids"><span class="w4-en">How many qualifying children under 17?</span><span class="w4-es" lang="es">¿Cuántos hijos calificados menores de 17 años?</span></label><input type="number" id="kids" name="w4.childrenUnder17" min="0" max="20" step="1" value="0" inputmode="numeric"></div>
+<div class="amt"><label class="f" for="kids"><span class="w4-en">How many qualifying children under 17?</span><span class="w4-es" lang="es">¿Cuántos hijos calificados menores de 17 años?</span></label><input type="number" id="kids" name="w4.childrenUnder17" min="0" max="99" step="1" value="0" inputmode="numeric" data-v="w4count"><div class="errmsg"><span class="w4-en">Type a whole number from 0 to 99.</span><span class="w4-es" lang="es">Escriba un número entero de 0 a 99.</span></div></div>
 <p class="part" data-irs lang="en"><strong>(b)</strong> Multiply the number of other dependents by $500</p>
-<div class="amt"><label class="f" for="otherDeps"><span class="w4-en">How many other dependents?</span><span class="w4-es" lang="es">¿Cuántos otros dependientes?</span></label><input type="number" id="otherDeps" name="w4.otherDependents" min="0" max="20" step="1" value="0" inputmode="numeric"></div>
+<div class="amt"><label class="f" for="otherDeps"><span class="w4-en">How many other dependents?</span><span class="w4-es" lang="es">¿Cuántos otros dependientes?</span></label><input type="number" id="otherDeps" name="w4.otherDependents" min="0" max="99" step="1" value="0" inputmode="numeric" data-v="w4count"><div class="errmsg"><span class="w4-en">Type a whole number from 0 to 99.</span><span class="w4-es" lang="es">Escriba un número entero de 0 a 99.</span></div></div>
 <p class="part" data-irs lang="en">If you do not expect to claim any other credits, add the amounts from Steps 3(a) and 3(b) and enter the total here. Otherwise, use the <a href="https://www.irs.gov/pub/irs-prior/fw4--2027.pdf#page=5" target="_blank" rel="noopener">Credits Worksheet on pages 5 and 6</a></p>
-<div class="amt"><label class="f" for="otherCredits"><span class="w4-en">Other credits for the year ($, optional)</span><span class="w4-es" lang="es">Otros créditos del año ($, opcional)</span></label><input type="number" id="otherCredits" name="w4.otherCredits" min="0" step="1" value="0" inputmode="numeric"></div>
+<div class="amt"><label class="f" for="otherCredits"><span class="w4-en">Other credits for the year ($, optional)</span><span class="w4-es" lang="es">Otros créditos del año ($, opcional)</span></label><input type="number" id="otherCredits" name="w4.otherCredits" min="0" step="1" value="0" inputmode="decimal" data-v="w4money"><div class="errmsg"><span class="w4-en">Type the amount like 1500 or 1500.50: one dot at most, and no more than two digits after it.</span><span class="w4-es" lang="es">Escriba la cantidad así: 1500 o 1500.50. Use un solo punto y no más de dos dígitos después.</span></div></div>
 <div class="calc"><span><span class="w4-en">Step 3 total. We add it for you.</span><span class="w4-es" lang="es">Total del Paso 3. Nosotros lo sumamos.</span></span><span id="step3Total">$0</span></div><div style="height:12px"></div>
 <details><summary><span class="w4-en">Our help in plain words (not part of the IRS form)</span><span class="w4-es" lang="es">Nuestra ayuda en palabras sencillas (no es parte del formulario del IRS)</span></summary><p><span class="w4-en">Type how many children and other dependents you have and we do the math: $2,300 for each child under 17, $500 for each other dependent. You may also add other credits you expect this year, such as education credits, in dollars. Fill this in on the W-4 for one job only.</span><span class="w4-es" lang="es">Es para ingresos totales de $200,000 o menos ($400,000 o menos si está casado y declara en conjunto). Escriba cuántos hijos y otros dependientes tiene y nosotros hacemos la suma: $2,300 por cada hijo calificado menor de 17 años y $500 por cada otro dependiente. También puede agregar, en dólares, otros créditos que espera este año, como los de educación.</span></p></details>
 </fieldset>
 <fieldset><legend><span data-irs lang="en">Step 4: Other Adjustments</span></legend>
 <p class="part" data-irs lang="en"><strong>(a)</strong> <strong>Other income (not from jobs).</strong> If you want tax withheld for other income you expect this year that won’t have withholding, enter the total expected amount of other income here. This may include self-employment, interest, dividends, and retirement income</p>
-<div class="amt"><label class="f" for="otherIncome"><span class="w4-en">4(a) Other income ($ for the year)</span><span class="w4-es" lang="es">4(a) Otros ingresos ($ del año)</span></label><input type="number" id="otherIncome" name="w4.otherIncome" min="0" step="1" value="0" inputmode="numeric"></div>
+<div class="amt"><label class="f" for="otherIncome"><span class="w4-en">4(a) Other income ($ for the year)</span><span class="w4-es" lang="es">4(a) Otros ingresos ($ del año)</span></label><input type="number" id="otherIncome" name="w4.otherIncome" min="0" step="1" value="0" inputmode="decimal" data-v="w4money"><div class="errmsg"><span class="w4-en">Type the amount like 1500 or 1500.50: one dot at most, and no more than two digits after it.</span><span class="w4-es" lang="es">Escriba la cantidad así: 1500 o 1500.50. Use un solo punto y no más de dos dígitos después.</span></div></div>
 <p class="part" data-irs lang="en"><strong>(b)</strong> <strong>Deductions.</strong> Use the <a href="https://www.irs.gov/pub/irs-prior/fw4--2027.pdf#page=7" target="_blank" rel="noopener">Deductions Worksheet on page 7</a> to determine the amount of deductions you may claim, which will reduce your withholding. (If you skip this line, your withholding will be based on the standard deduction.) Enter the result here</p>
-<div class="amt"><label class="f" for="deductions"><span class="w4-en">4(b) Deductions ($ from the worksheet)</span><span class="w4-es" lang="es">4(b) Deducciones ($ de la hoja de trabajo)</span></label><input type="number" id="deductions" name="w4.deductions" min="0" step="1" value="0" inputmode="numeric"></div>
+<div class="amt"><label class="f" for="deductions"><span class="w4-en">4(b) Deductions ($ from the worksheet)</span><span class="w4-es" lang="es">4(b) Deducciones ($ de la hoja de trabajo)</span></label><input type="number" id="deductions" name="w4.deductions" min="0" step="1" value="0" inputmode="decimal" data-v="w4money"><div class="errmsg"><span class="w4-en">Type the amount like 1500 or 1500.50: one dot at most, and no more than two digits after it.</span><span class="w4-es" lang="es">Escriba la cantidad así: 1500 o 1500.50. Use un solo punto y no más de dos dígitos después.</span></div></div>
 <p class="part" data-irs lang="en"><strong>(c)</strong> <strong>Extra withholding.</strong> Enter any additional tax you want withheld each pay period</p>
-<div id="w4ExtraOwn" hidden><div class="amt"><label class="f" for="w4c"><span class="w4-en">4(c) Extra withholding ($ each paycheck)</span><span class="w4-es" lang="es">4(c) Retención adicional ($ de cada pago)</span></label><input type="number" id="w4c" name="w4.extraOwn" min="0" step="1" value="0" inputmode="numeric"></div></div><div id="w4ExtraCalc"><div class="calc"><span><span class="w4-en">4(c) Extra withholding each paycheck, from your payroll answers</span><span class="w4-es" lang="es">4(c) Retención adicional de cada pago, de sus respuestas de nómina</span></span><span id="w4Extra">$0.00</span></div><p style="margin-top:8px"><button type="button" class="btn ghost" style="min-height:44px;padding:8px 16px" data-goto="payroll"><span class="w4-en">Change the 4(c) amount</span><span class="w4-es" lang="es">Cambiar la cantidad de 4(c)</span></button></p></div>
+<div id="w4ExtraOwn" hidden><div class="amt"><label class="f" for="w4c"><span class="w4-en">4(c) Extra withholding ($ each paycheck)</span><span class="w4-es" lang="es">4(c) Retención adicional ($ de cada pago)</span></label><input type="number" id="w4c" name="w4.extraOwn" min="0" step="1" value="0" inputmode="decimal" data-v="w4money"><div class="errmsg"><span class="w4-en">Type the amount like 1500 or 1500.50: one dot at most, and no more than two digits after it.</span><span class="w4-es" lang="es">Escriba la cantidad así: 1500 o 1500.50. Use un solo punto y no más de dos dígitos después.</span></div></div></div><div id="w4ExtraCalc"><div class="calc"><span><span class="w4-en">4(c) Extra withholding each paycheck, from your payroll answers</span><span class="w4-es" lang="es">4(c) Retención adicional de cada pago, de sus respuestas de nómina</span></span><span id="w4Extra">$0.00</span></div><p style="margin-top:8px"><button type="button" class="btn ghost" style="min-height:44px;padding:8px 16px" data-goto="payroll"><span class="w4-en">Change the 4(c) amount</span><span class="w4-es" lang="es">Cambiar la cantidad de 4(c)</span></button></p></div>
 <details><summary><span class="w4-en">Our help in plain words (not part of the IRS form)</span><span class="w4-es" lang="es">Nuestra ayuda en palabras sencillas (no es parte del formulario del IRS)</span></summary><p><span class="w4-en">All three are optional. (a) Money you expect this year with no tax taken out, such as interest. (b) Only if you expect more than the standard deduction: the amount from the worksheet. (c) Extra dollars you want taken from each paycheck.</span><span class="w4-es" lang="es">Las tres partes son opcionales. (a) Dinero que espera recibir este año sin retención de impuestos, como intereses, dividendos o jubilación. (b) Solo si espera más que la deducción estándar: la cantidad de la hoja de trabajo. Si la deja en blanco, se usa la deducción estándar. (c) Dólares adicionales que quiere que se retengan de cada pago.</span></p></details>
 </fieldset>
 <fieldset><legend><span data-irs lang="en">Exempt from withholding</span></legend><p id="noExempt" hidden><b><span class="w4-en">A nonresident alien cannot claim exempt on Form W-4, so this box is closed.</span><span class="w4-es" lang="es">Un extranjero no residente no puede reclamar exención en el Formulario W-4, por eso esta casilla está cerrada.</span></b></p>
@@ -1501,7 +1501,7 @@ window.HP_ES = {
     ['Extra federal withholding', 'Retención federal adicional'],
     ['Extra state withholding', 'Retención estatal adicional'],
     ['($ each pay period)', '($ por periodo de pago)'],
-    ['Enter 0 or more.', 'Escriba 0 o más.'],
+    ['Type the amount like 150 or 150.50.', 'Escriba la cantidad así: 150 o 150.50.'],
     ['What happens to the rest of your pay?', '¿Qué pasa con el resto de su pago?'],
     ['Direct deposit the remaining amount into my personal account', 'Depositar el resto directamente en mi cuenta personal'],
     ['Record only, as a net zero check', 'Solo registrar, como cheque neto cero'],
@@ -2575,6 +2575,9 @@ window.HP_ES = {
     date: function(v){ var d = new Date(v + 'T00:00:00'); return !isNaN(d) && d < new Date() && d.getFullYear() > 1900; },
     ein: function(v){ var d = digits(v); return d.length === 9 && INVALID_EIN.indexOf(d.slice(0,2)) < 0; },
     /* SSN: 9 digits, never 000, 666 or 9xx in the area (except the 900 test range in the sandbox), never 00 or 0000. */
+    /* Form W-4 numbers: refused when they cannot be read, never rounded or cut down. A closed box (exempt) is not checked. */
+    w4count: function(v, el){ return el.disabled || /^\d{1,2}$/.test(v); },
+    w4money: function(v, el){ return el.disabled || (/^\d+(\.\d{1,2})?$/.test(v) && +v <= 9999999); },
     ssn: function(v){
       var d = digits(v); if (d.length !== 9) return false;
       var a = d.slice(0,3), g = d.slice(3,5), s = d.slice(5);
@@ -2588,7 +2591,7 @@ window.HP_ES = {
       return (3 * (n[0] + n[3] + n[6]) + 7 * (n[1] + n[4] + n[7]) + (n[2] + n[5] + n[8])) % 10 === 0;
     },
     acct: function(v){ var d = digits(v); return d.length >= 4 && d.length <= 17 && d === String(v).replace(/[\s-]/g,''); },
-    money: function(v){ return v === '' || (!isNaN(+v) && +v >= 0); },
+    money: function(v){ return v === '' || /^\d+(\.\d{1,2})?$/.test(v); },
     int: function(v){ return /^\d{1,3}$/.test(v); },
     pct: function(v){ var n = +v; return n > 0 && n <= 100; },
     siglead: function(v){
@@ -2903,8 +2906,12 @@ window.HP_ES = {
   function w4Exempt(){ return !!raw('w4.exempt'); }
   function w4HasPayroll(){ return STEPS.indexOf('payroll') >= 0; }
   function w4Extra(){ return w4Exempt() ? 0 : +(w4HasPayroll() ? raw('payroll.extraFederal') : $('#w4c').value) || 0; }
+  var nraWas = '';
   function w4Rules(){
-    var nra = raw('w4.nonresident') === 'yes', ex = $('#exempt');
+    var ask = raw('w4.nonresident'), nra = ask === 'yes', ex = $('#exempt');
+    // Yes picks Single for them, as Notice 1392 says. Changed back to No, the status is theirs to pick again.
+    if (nraWas === 'yes' && ask === 'no') $$('[name="w4.filingStatus"]').forEach(function(r){ r.checked = false; });
+    nraWas = ask;
     if (nra) { ex.checked = false; $('[name="w4.filingStatus"][value="single"]').checked = true; }
     ex.disabled = nra;
     var off = w4Exempt();
@@ -2930,6 +2937,8 @@ window.HP_ES = {
       if (el.type === 'hidden') return;
       var v = el.value.trim(), rule = el.getAttribute('data-v'), good = true;
       if (el.hasAttribute('data-req') && v === '') good = false;
+      // A number box reads as empty when what is in it is not a number ("1.2.3").
+      else if (el.type === 'number' && !el.disabled && el.validity && el.validity.badInput) good = false;
       else if (rule && v !== '') {
         if (rule.indexOf('match:') === 0) good = v === document.getElementById(rule.slice(6)).value.trim();
         else good = V[rule] ? V[rule](v, el) : true;
@@ -3269,6 +3278,8 @@ window.HP_ES = {
       var o = {};
       $$('input[name],select[name],textarea[name]', form).forEach(function(el){
         if (skip(el)) return;
+        // The Single box a nonresident answer picked is not saved: the answer itself never is.
+        if (el.name === 'w4.filingStatus' && raw('w4.nonresident') === 'yes') return;
         if (el.type === 'radio') { if (el.checked) o[el.name] = el.value; }
         else if (el.type === 'checkbox') o['#' + (el.id || '') + el.name] = el.checked;
         else o['=' + el.name] = el.value;
