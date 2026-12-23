@@ -198,6 +198,9 @@ function done(j,t){const m=$("#main"),d=$("#thanks").content.firstElementChild.c
  const a=d.querySelector("a.copy");if(j.copy)a.href=API+j.copy;else a.parentElement.remove();
  d.querySelector(".ref").textContent="Your reference: "+j.ref;m.replaceChildren(d);
  if(j.test){const p=document.createElement("pre");p.id="testout";p.textContent="TEST MODE. GoHighLevel note:\n"+j.test.note+"\n\nSecure folder files:\n"+j.test.files.join("\n");m.append(p)}window.scrollTo(0,0)}
+// A small real picture for the test button: the app opens each file's first bytes and refuses anything else.
+function sampleImage(input,name){const c=document.createElement("canvas");c.width=640;c.height=400;const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,640,400);x.strokeStyle="#444";x.lineWidth=6;x.strokeRect(12,12,616,376);x.fillStyle="#444";x.font="bold 72px sans-serif";x.fillText("SAMPLE",160,225);
+ const b=atob(c.toDataURL("image/jpeg").split(",")[1]),d=new DataTransfer();d.items.add(new File([Uint8Array.from(b,z=>z.charCodeAt(0))],name,{type:"image/jpeg"}));input.files=d.files}
 $("#send").addEventListener("click",send);
 if(location.protocol==="http:"&&!/^(localhost|127\.0\.0\.1)$/.test(location.hostname))location.replace("https://"+location.host+location.pathname+location.search+location.hash);
 getChallenge().catch(()=>{});
@@ -238,7 +241,7 @@ const FORM={key:"atlas-one-direct-deposit",path:"/api/direct-deposit",field:"f:b
   if(!a.authorize)e.authorize="Check the box to authorize direct deposit.";if(a.signature.length<2)e.signature="Type your full name as your signature.";if(!a.esign)e.esign="Check the box to sign electronically.";return e},
  thanks(){return()=>{}}};
 // Sample data for test mode only (the button shows only when the app is in test mode).
-$("#fill").addEventListener("click",()=>{if(!$("#employer").readOnly)typed("Sample Company");const s={name:"Pat Sample",email:"pat@example.com",phone:"(555) 555-0123",signature:"Pat Sample",bankName1:"Sample Bank",routing1:"111000025",account1:"0000111122",confirm1:"0000111122"};for(const k in s)$("#"+k).value=s[k];pick("who","employee");pick("type1","checking");$("#authorize").checked=true;$("#esign").checked=true;sync()});
+$("#fill").addEventListener("click",()=>{if(!$("#employer").readOnly)typed("Sample Company");const s={name:"Pat Sample",email:"pat@example.com",phone:"(555) 555-0123",signature:"Pat Sample",bankName1:"Sample Bank",routing1:"111000025",account1:"0000111122",confirm1:"0000111122"};for(const k in s)$("#"+k).value=s[k];pick("who","employee");pick("type1","checking");sampleImage($("#files"),"Sample voided check.jpg");$("#authorize").checked=true;$("#esign").checked=true;sync()});
 sync();
 </script>
 </body>

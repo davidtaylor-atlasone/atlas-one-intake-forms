@@ -69,6 +69,8 @@ footer a{color:var(--p)}
  .acts button{max-width:none}
 }
 
+.badlink{border:2px solid var(--err,#B42318);background:#FFF5F4;color:#3b1512}.badlink h2{margin:0 0 6px;color:inherit}
+
 </style>
 </head>
 <body>
@@ -94,6 +96,9 @@ try{if(location.hash)history.replaceState(null,"",location.pathname+location.sea
 const cut=(k,n)=>(H.get(k)||"").slice(0,n);
 function readLink(t){try{const j=JSON.parse(decodeURIComponent(escape(atob(t.split(".")[0].replace(/-/g,"+").replace(/_/g,"/")))));return j&&j.co?j:null}catch(e){return null}}
 let LINK=H.get("t")||"",SIGNED=LINK?readLink(LINK):null;if(!SIGNED)LINK="";
+// A private link that is cut short, damaged or too old is said at the top, before anything is typed (2026-12-22). The page still
+// works without one: the person types the company, as on the general page.
+let BADLINK=H.has("t")&&!SIGNED;
 const WHO={company:cut("co",200),first_name:cut("fn",100),last_name:cut("ln",100),email:cut("em",200)};
 const TO=cut("to",20);
 let rows=[{name:cut("sw",200)}],n=0;
@@ -108,11 +113,12 @@ function rowEl(r,i){return el("div",{class:"row","data-row":i},el("div",{class:"
  el("div",{class:"grid"},box("Software or website name",r,"name",{req:true}),box("Web address",r,"url",{}),box("Username",r,"username",{}),box("Password",r,"password",{secret:true}),box("License key",r,"license_key",{secret:true,full:true}),box("Note (optional)",r,"note",{area:true,full:true})))}
 function render(){const y=window.scrollY;const m=$("#main");
  m.replaceChildren(...[
+  BADLINK?el("div",{class:"note badlink",id:"badlink",role:"alert"},el("h2",{text:"This link is not complete"}),el("p",{text:"Part of your private link is missing, damaged or too old, so we cannot tell which company this is for. Please open it again from your email or text message, or ask us for a new one. You can also type your company below and send it from here."})):null,
   el("div",{class:"note"},el("p",{text:"It is locked on this device before it leaves, and only your setup team can unlock it. It doesn't go in an email, and nothing stays on this device."}),el("p",{text:"Only share what you have the right to share. Never enter online banking logins."})),
   SIGNED?el("div",{id:"forco"},el("span",{class:"help",text:"This login is for"}),el("div",{class:"who",id:"company",text:SIGNED.co})):
   el("div",{id:"forco"},el("h2",{text:"Which company is this for?"}),el("div",{class:"grid"},box("Company name",WHO,"company",{req:true,full:true}),box("Your first name",WHO,"first_name",{req:true}),box("Your last name",WHO,"last_name",{req:true}),box("Your email",WHO,"email",{req:true,type:"email",full:true}))),
   rows.map(rowEl),
-  el("div",{class:"acts"},rows.length<CFG.maxRows?el("button",{type:"button",id:"add",text:"Add another",onclick:()=>{rows.push({});render();const c=$(`[data-row="${rows.length-1}"] input`);if(c)c.focus()}}):null,el("button",{type:"button",id:"send",class:"go",text:"Send securely",onclick:send}))].flat());
+  el("div",{class:"acts"},rows.length<CFG.maxRows?el("button",{type:"button",id:"add",text:"Add another",onclick:()=>{rows.push({});render();const c=$(`[data-row="${rows.length-1}"] input`);if(c)c.focus()}}):null,el("button",{type:"button",id:"send",class:"go",text:"Send securely",onclick:send}))].flat().filter(Boolean));
  window.scrollTo(0,y)}
 const blank=v=>!String(v||"").trim();
 function validate(){document.querySelectorAll(".err").forEach(e=>e.remove());document.querySelectorAll(".invalid").forEach(e=>e.classList.remove("invalid"));let first=null;
@@ -153,9 +159,11 @@ async function send(){if(!validate())return;const btns=[...document.querySelecto
   const r=await fetch(API+"/api/login-share",{method:"POST",body:fd});const j=await r.json().catch(()=>({}));
   if(r.ok&&j.ok){thanks(j.ref,j.test?[el("p",{class:"note",id:"testnote",text:"Test mode. Nothing was saved. This is what would have been written."}),el("pre",{id:"testcrm",text:j.test.note}),el("pre",{id:"testfiles",text:j.test.files.join("\n")})]:null);return}
   if(j.error==="token_expired"&&tries<3){CH=null;continue}
-  if(j.error==="bad_link"){if(SIGNED){WHO.company=SIGNED.co||"";WHO.first_name=SIGNED.fn||"";WHO.last_name=SIGNED.ln||"";WHO.email=SIGNED.em||""}SIGNED=null;LINK="";CH=null;render();msg("This link has expired. Please check the company below and press Send securely again.",true);return}
+  if(j.error==="bad_link"){dropLink();CH=null;render();msg("This link has expired. Please check the company below and press Send securely again.",true);return}
   off(false);msg(SEND_ERR[j.error]||"We could not send it. What you entered is still here. Please try again in a minute.",true);return}}
  catch(e){off(false);msg("We could not send it. What you entered is still here. Please check your connection and try again.",true)}}
+function dropLink(){if(SIGNED){WHO.company=SIGNED.co||"";WHO.first_name=SIGNED.fn||"";WHO.last_name=SIGNED.ln||"";WHO.email=SIGNED.em||""}SIGNED=null;LINK="";BADLINK=true}
+if(LINK)fetch(API+"/api/link-check",{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify({key:CFG.key,t:LINK})}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.ok===false){dropLink();render()}}).catch(()=>{});
 
 render();
 </script>

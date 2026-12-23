@@ -93,9 +93,9 @@ footer{max-width:840px;margin:0 auto;padding:0 16px 28px;font-size:13.5px;color:
 <div id="badlink" hidden><h2>This link is not complete</h2><p>Please open the W-9 link from your email again, or call or text Atlas One at <a href="tel:+13802255217">380-225-5217</a> and we will send a new one.</p></div>
 <div id="form">
 <section class="co"><div class="f" data-f="employer"><label for="employer">Company you work for <span class="req">(required)</span></label><input id="employer" maxlength="120" autocomplete="organization"><p class="help" id="companyNote" hidden></p></div></section>
-<div class="note"><p><strong>Why it is needed:</strong> the company that pays you uses your W-9 to report what it paid you. Without one, the IRS requires it to hold back 24% of each payment (backup withholding).</p><p><strong>Kept private:</strong> your tax ID go to a secure folder only, never by email and never into our contact system.</p></div>
+<div class="note"><p><strong>Why it is needed:</strong> the company that pays you uses your W-9 to report what it paid you. Without one, the IRS requires it to hold back 24% of each payment (backup withholding).</p><p><strong>Kept private:</strong> we keep your tax ID in a secure folder only, never by email and never in our contact system.</p></div>
 <p class="help">This page is the official IRS Form W-9 (Rev. March 2024), one line at a time. When you sign, we fill in the IRS form for you. <a href="https://www.irs.gov/forms-pubs/about-form-w-9" target="_blank" rel="noopener noreferrer">IRS Form W-9 and its instructions (irs.gov)</a></p>
-<div class="note" id="prefilled" hidden><p><strong>We filled in what we have on file.</strong> Please check each line and change anything that is not right. Your tax ID are never filled in: you type those yourself.</p></div>
+<div class="note" id="prefilled" hidden><p><strong>We filled in what we have on file.</strong> Please check each line and change anything that is not right. We never fill in your tax ID. You type in your tax ID yourself.</p></div>
 
 <section id="s1"><h2><span class="num">1</span>Who is paid</h2>
 <div class="grid">
@@ -275,11 +275,14 @@ function done(j){const m=$("#main");m.replaceChildren();const d=document.createE
  d.querySelector("#ref").textContent="Your reference: "+j.ref;m.append(d);
  if(j.test){const p=document.createElement("pre");p.id="testout";p.textContent="TEST MODE. GoHighLevel note:\n"+j.test.note+"\n\nSecure folder files:\n"+j.test.files.join("\n");m.append(p)}window.scrollTo(0,0)}
 $("#send").addEventListener("click",send);
+// A small real picture for the test button: the app opens each file's first bytes and refuses anything else.
+function sampleImage(input,name){const c=document.createElement("canvas");c.width=640;c.height=400;const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,640,400);x.strokeStyle="#444";x.lineWidth=6;x.strokeRect(12,12,616,376);x.fillStyle="#444";x.font="bold 72px sans-serif";x.fillText("SAMPLE",160,225);
+ const b=atob(c.toDataURL("image/jpeg").split(",")[1]),d=new DataTransfer();d.items.add(new File([Uint8Array.from(b,z=>z.charCodeAt(0))],name,{type:"image/jpeg"}));input.files=d.files}
 // Sample data for test mode only (the button shows only when the app is in test mode).
-$("#fill").addEventListener("click",()=>{const s={name:"Pat Sample",business:"Sample Company LLC",address:"100 Sample Street",city:"Sampletown",zip:"75001",tin:"123456789",holder:"Sample Company LLC",bankName:"Sample Bank",routing:"111000025",account:"5555666677",confirm:"5555666677",signature:"Pat Sample",title:"Owner"};
+$("#fill").addEventListener("click",()=>{const s={name:"Pat Sample",business:"Sample Company LLC",address:"100 Sample Street",city:"Sampletown",zip:"75001",tin:"123456789",holder:"Sample Company LLC",bankName:"Sample Bank",routing:"111000025",account:"5555666677",confirm:"5555666677",signature:"Pat Sample",title:"Owner",email:"pat@example.com",phone:"(555) 555-0123"};
  if(!$("#employer").readOnly)typed("Sample Company");
  for(const k in s)if($("#"+k))$("#"+k).value=s[k];$("#state").value="TX";document.querySelector('input[name="taxClass"][value="llc"]').checked=true;$("#llcCode").value="S";
- document.querySelector('input[name="tinType"][value="ein"]').checked=true;if(!ONLY)document.querySelector('input[name="acctType"][value="checking"]').checked=true;$("#certify").checked=true;$("#esign").checked=true;sync()});
+ document.querySelector('input[name="tinType"][value="ein"]').checked=true;if(!ONLY)document.querySelector('input[name="acctType"][value="checking"]').checked=true;$("#certify").checked=true;$("#esign").checked=true;if(!ONLY)sampleImage($("#proof"),"Sample voided check.jpg");sync()});
 if(location.protocol==="http:"&&!/^(localhost|127\.0\.0\.1)$/.test(location.hostname))location.replace("https://"+location.host+location.pathname+location.search+location.hash);
 // What Atlas One already has on file (never a tax ID or bank number). Only empty boxes are filled; the partner can change any of them.
 const PRE=["name","business","address","city","zip","email","holder"];

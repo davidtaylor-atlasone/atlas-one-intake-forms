@@ -252,6 +252,9 @@ function done(j,t){const m=$("#main"),d=$("#thanks").content.firstElementChild.c
  const a=d.querySelector("a.copy");if(j.copy)a.href=API+j.copy;else a.parentElement.remove();
  d.querySelector(".ref").textContent="Your reference: "+j.ref;m.replaceChildren(d);
  if(j.test){const p=document.createElement("pre");p.id="testout";p.textContent="TEST MODE. GoHighLevel note:\n"+j.test.note+"\n\nSecure folder files:\n"+j.test.files.join("\n");m.append(p)}window.scrollTo(0,0)}
+// A small real picture for the test button: the app opens each file's first bytes and refuses anything else.
+function sampleImage(input,name){const c=document.createElement("canvas");c.width=640;c.height=400;const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,640,400);x.strokeStyle="#444";x.lineWidth=6;x.strokeRect(12,12,616,376);x.fillStyle="#444";x.font="bold 72px sans-serif";x.fillText("SAMPLE",160,225);
+ const b=atob(c.toDataURL("image/jpeg").split(",")[1]),d=new DataTransfer();d.items.add(new File([Uint8Array.from(b,z=>z.charCodeAt(0))],name,{type:"image/jpeg"}));input.files=d.files}
 $("#send").addEventListener("click",send);
 if(location.protocol==="http:"&&!/^(localhost|127\.0\.0\.1)$/.test(location.hostname))location.replace("https://"+location.host+location.pathname+location.search+location.hash);
 getChallenge().catch(()=>{});

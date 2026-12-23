@@ -18,6 +18,7 @@ body{margin:0;background:var(--tint);color:var(--ink);font:16px/1.5 var(--bf)}
 .draft button{min-height:36px;padding:4px 14px;font-size:14px}
 .draft[hidden]{display:none}
 .hpf{position:absolute;left:-9999px;top:-9999px;height:1px;overflow:hidden}
+.badlink{grid-column:1/-1;border:2px solid var(--err,#B42318);border-radius:10px;padding:18px 20px;margin:0 0 18px;background:#FFF5F4;color:#3b1512}.badlink h2{margin:0 0 6px;color:inherit}.badlink p{margin:0;font-size:17px}
 .sendmsg{margin-top:10px;font-size:14.5px}
 header{background:var(--bg);border-bottom:3px solid var(--p);padding:18px 16px}
 .hwrap{max-width:1008px;margin:0 auto}
@@ -217,22 +218,41 @@ function fieldErrors(f){const out=[];const t=f.type;
  const m=check(f,S[f.id]);if(m!==true)out.push({msg:m});return out}
 // Form W-4 inside the payroll form (David, 2026-11-19): one W-4 for the main owner, and one for each other owner who is paid.
 // Each is filled in here or uploaded (already signed). Never skipped (David, 2026-12-07).
-const W4KEYS=["first","last","street","city","state","zip","status","exempt","exempt_word","step2c","kids","deps","credits","inc4a","ded4b","extra4c","sign_name","sign_date","perjury","work_states"];
+const W4KEYS=["first","last","street","city","state","zip","status","exempt","exempt_word","step2c","kids","deps","credits","inc4a","ded4b","extra4c","sign_name","sign_date","perjury","work_states","form_year","pay_year","nra"];
 // The state form after the federal W-4 (David, 2026-12-08). CFG.stateW4: one row per state (kind none, federal or form). The
 // home state comes from the W-4 address; work_states ("CA,NY") adds each other state worked in. Each state's answers are flat
 // keys: st_<ST>_<question id>, and st_<ST>_reason when that state's exemption needs one of several reasons ("none" = none apply).
+// Which year's Form W-4 (2026-12-22). The IRS rule (Pub. 15 and the W-4 questions and answers on irs.gov): the form follows the
+// year it takes effect. Pay dated this year: this year's form. Pay that starts next year: next year's form, even when it is
+// signed in December. From January 1, Mountain Time, only the new form. w4.years holds each year's amounts and wording; adding
+// next year's row is all the switch needs. An answer with no form_year came from a page made before 2026-12-22: that is 2026.
+const W4_FIRST_YEAR="2026";
+function w4MtDay(now){return new Intl.DateTimeFormat("en-CA",{timeZone:"America/Denver",year:"numeric",month:"2-digit",day:"2-digit"}).format(now||new Date())}
+function w4Newest(f,y){const ys=Object.keys(f.w4.years||{}).sort();return ys.filter(x=>x<=y).pop()||ys[0]||W4_FIRST_YEAR}
+function w4AskYear(f,now){const y=w4MtDay(now).slice(0,4),nx=String(Number(y)+1);return (f.w4.years||{})[nx]?[w4Newest(f,y),nx]:null}
+function w4PayDay(){const f=BY_ID.first_pay_date,v=S.first_pay_date;return f&&shown(f)&&/^\d{4}-\d{2}-\d{2}$/.test(v||"")?v:""}
+function w4PickYear(f,d,now){const y=w4MtDay(now).slice(0,4),q=w4AskYear(f,now);if(!q)return w4Newest(f,y);
+ const p=w4PayDay();if(p)return w4Newest(f,p.slice(0,4)>y?p.slice(0,4):y);return q.includes(d.pay_year)?d.pay_year:""}
+function w4Year(d){return (d&&d.form_year)||W4_FIRST_YEAR}
+function w4Cfg(f,d){return Object.assign({},f.w4,(f.w4.years||{})[w4Year(d)]||{})}
+// Nonresident aliens (2026-12-22). IRS Pub. 15-T: an electronic W-4 must give them a field for that status. Pub. 15, section 9,
+// and Notice 1392: they never claim exempt, always use the Single box, and the W-4 says Nonresident Alien below Step 4(c).
+function w4Nra(d){return !!d&&d.nra==="Yes"}
 const ST_KEY=/^st_([A-Z]{2})_[a-z0-9_]{1,24}$/;
 function stTable(){return CFG.stateW4||{}}
+// A state row with that year's edition of the state's own form laid over it (editions, from state_withholding_forms.json).
+function stRow(c,d){const t=stTable()[c];if(!t||!t.editions)return t;const y=w4Year(d),k=Object.keys(t.editions).filter(x=>x<=y).sort().pop();return k?Object.assign({},t,t.editions[k]):t}
 function w4States(d){const T=stTable(),out=[];for(const c of [d.state,...String(d.work_states||"").split(",")]){const s=String(c||"").trim().toUpperCase();if(T[s]&&!out.includes(s))out.push(s)}return out}
-function stNeedsReason(c){return ((stTable()[c]||{}).reasons||[]).length>1}
-function stExempt(d,c){const t=stTable()[c];return w4Exempt(d)&&!!t&&(t.exempt||{}).how!=="none"&&d["st_"+c+"_reason"]!=="none"}
+function stNeedsReason(c,d){return ((stRow(c,d)||{}).reasons||[]).length>1}
+function stExempt(d,c){const t=stRow(c,d);return w4Exempt(d)&&!!t&&(t.exempt||{}).how!=="none"&&d["st_"+c+"_reason"]!=="none"}
 function stAsk(d,c,q){return q.when==="always"||(q.when==="exempt"?stExempt(d,c):!stExempt(d,c))}
 function stAnswer(d,c,q){const v=d["st_"+c+"_"+q.id];if(!blank(v)&&String(v).trim()!=="")return String(v).trim();if(q.type==="choice"&&q.fed&&!w4Exempt(d)&&d.status&&q.fed[d.status])return q.fed[d.status];return q.default==null?"":String(q.default)}
-function stDocs(d,c){const t=stTable()[c];if(!t||t.kind!=="form")return [];const ex=stExempt(d,c);return (t.docs||[]).filter(x=>x.use==="always"||(x.use==="exempt"?ex:x.use==="not_exempt"?!ex:false))}
+// A state whose form a nonresident alien fills in another way (nra.hand) is not made here; the page and the notes say so.
+function stDocs(d,c){const t=stRow(c,d);if(!t||t.kind!=="form"||(w4Nra(d)&&(t.nra||{}).hand))return [];const ex=stExempt(d,c);return (t.docs||[]).filter(x=>x.use==="always"||(x.use==="exempt"?ex:x.use==="not_exempt"?!ex:false))}
 function stErrors(d,add){const T=stTable();
  for(const c of String(d.work_states||"").split(",").filter(Boolean))if(!T[c])add("work_states","Pick a state.");
- for(const c of w4States(d)){const t=T[c];if(t.kind!=="form")continue;const k=x=>"st_"+c+"_"+x;
-  if(w4Exempt(d)&&(t.exempt||{}).how!=="none"&&stNeedsReason(c)){const r=d[k("reason")];if(blank(r))add(k("reason"),"Please pick one.");else if(r!=="none"&&!t.reasons.some(x=>x[0]===r))add(k("reason"),"Please pick one.")}
+ for(const c of w4States(d)){const t=stRow(c,d);if(t.kind!=="form")continue;const k=x=>"st_"+c+"_"+x;
+  if(w4Exempt(d)&&(t.exempt||{}).how!=="none"&&stNeedsReason(c,d)){const r=d[k("reason")];if(blank(r))add(k("reason"),"Please pick one.");else if(r!=="none"&&!t.reasons.some(x=>x[0]===r))add(k("reason"),"Please pick one.")}
   if(!stDocs(d,c).length)continue;
   for(const q of t.questions||[]){if(!stAsk(d,c,q))continue;const raw=d[k(q.id)],a=stAnswer(d,c,q);
    if(q.type==="choice"){if(blank(a)){if(!q.optional)add(k(q.id),"Please pick one.")}else if(!q.opts.some(o=>o[0]===a))add(k(q.id),"Please pick one.");continue}
@@ -244,7 +264,8 @@ function w4People(){const ex=(BY_ID.owners&&shown(BY_ID.owners))?ownerRows():[];
 // David 2026-12-07: the W-4 is required for every owner who is paid, every time. No skip.
 function w4CanSkip(f,p){return false}
 // David 2026-12-08: the main owner's W-4 is signed once, with the form's own signature on the review step (one_sign). The
-// finish page and the W-4 page are fill in only (fill_only). Typing EXEMPT (any case) is the exemption.
+// finish page and the W-4 page are fill in only (fill_only). The exempt box (exempt:"Yes") is the exemption; exempt_word is
+// the typed word EXEMPT from a page opened before 2026-12-23.
 function w4OneSign(f,p){return !!(f&&f.w4&&f.w4.one_sign)&&p.key==="main"}
 function w4How(f,d){return f.w4&&f.w4.fill_only?"fill":d.how}
 const EXEMPT_RE=/^\s*exempt\s*$/i;
@@ -258,6 +279,8 @@ function w4Errors(f){const out=[];const all=S[f.id]&&typeof S[f.id]==="object"?S
  const sel=(k,x)=>`[data-fid=${f.id}] [data-w4="${k}"]`+(x?` [data-w4f=${x}]`:"");
  for(const p of w4People()){const d=all[p.key]||{};const add=(x,msg)=>out.push({msg,sel:sel(p.key,x)});
   if(p.extra){if(d.paid!=="Yes"&&d.paid!=="No"){add("paid","Please answer this.");continue}if(d.paid==="No")continue}
+  if(d.form_year===""){add("pay_year","Please pick one.");continue}
+  if(d.form_year&&f.w4.years&&!f.w4.years[d.form_year]){add("pay_year","Please pick one.");continue}
   const how=w4How(f,d);
   if(!(how==="fill"||how==="upload"||(how==="skip"&&w4CanSkip(f,p)))){add("how","Please choose one.");continue}
   if(how==="upload"){up=true;continue}if(how==="skip")continue;
@@ -266,9 +289,14 @@ function w4Errors(f){const out=[];const all=S[f.id]&&typeof S[f.id]==="object"?S
   if(!blank(d.zip)){const m=FMT.zip(String(d.zip).trim());if(m!==true)add("zip",m)}
   if(!blank(d.exempt_word)&&!EXEMPT_RE.test(String(d.exempt_word)))add("exempt_word","Type EXEMPT, or leave this box blank.");
   stErrors(d,add);
+  if(w4Nra(d)&&(!blank(d.exempt_word)||d.exempt==="Yes"))add("nra","A nonresident alien cannot claim exempt on Form W-4. Clear one of the two.");
   if(!w4Exempt(d)){if(!(f.w4.status||[]).some(s=>s[0]===d.status))add("status","Please pick a filing status.");
-   for(const k of ["kids","deps"])if(!blank(d[k])){const m=FMT.number(String(d[k]).trim());if(m!==true)add(k,m)}
-   for(const k of ["credits","inc4a","ded4b","extra4c"])if(!blank(d[k])){const m=FMT.money(String(d[k]).trim());if(m!==true)add(k,m)}}
+   else if(w4Nra(d)&&d.status!=="single")add("status","A nonresident alien uses Single or Married filing separately.");
+   // Refused when it cannot be read ("1.500", "1500,50", "2.5" children), never rounded or guessed at.
+   for(const k of ["kids","deps"])if(!blank(d[k])&&!/^\d{1,2}$/.test(String(d[k]).trim()))add(k,"Enter a whole number from 0 to 99.");
+   for(const k of ["credits","inc4a","ded4b","extra4c"])if(!blank(d[k])){const t=String(d[k]).trim().replace(/^\$\s*/,"");
+    if(!/^(\d+|\d{1,3}(,\d{3})+)(\.\d{1,2})?$/.test(t))add(k,"Type the amount like 1500 or 1,500.50: one dot at most, and no more than two digits after it.");
+    else if(Number(t.replace(/,/g,""))>9999999)add(k,"That amount is too large for this form. Check it.")}}
   if(w4OneSign(f,p))continue;
   if(blank(d.sign_name))add("sign_name","Type your full name to sign.");
   if(blank(d.sign_date))add("sign_date","This answer is required.");else if(!/^\d{4}-\d{2}-\d{2}$/.test(d.sign_date))add("sign_date","Enter the date.");
@@ -279,7 +307,7 @@ function w4Clean(f,v){if(!v||typeof v!=="object")return undefined;const o={};
  for(const p of w4People()){const d=v[p.key];if(!d||typeof d!=="object")continue;const r={};
   if(p.extra){if(d.paid!=="Yes"&&d.paid!=="No")continue;r.paid=d.paid;if(d.paid==="No"){o[p.key]=r;continue}}
   const how=w4How(f,d);
-  if(!["fill","upload","skip"].includes(how)){if(Object.keys(r).length)o[p.key]=r;continue}r.how=how;r.name=p.label||"";
+  if(!["fill","upload","skip"].includes(how)){if(Object.keys(r).length)o[p.key]=r;continue}r.how=how;r.name=p.label||"";if(!blank(d.form_year))r.form_year=String(d.form_year);
   if(how==="fill"){const ex=w4Exempt(d);for(const k of W4KEYS){if(k==="exempt"||(ex&&W4STEPS.includes(k)))continue;if(!blank(d[k]))r[k]=typeof d[k]==="string"?d[k].trim():d[k]}if(ex)r.exempt="Yes";
    const sts=w4States(d);for(const k of Object.keys(d)){const m=ST_KEY.exec(k);if(m&&sts.includes(m[1])&&!blank(d[k]))r[k]=String(d[k]).trim()}}
   o[p.key]=r}
@@ -296,7 +324,7 @@ function collect(){const R={answers:{},uploads:{},secure:{}};
   if(blank(v))continue;
   (f.route==="secure"?R.secure:R.answers)[f.id]=v}
  return R}
-return {BY_ID,blank,cond,condShown,shown,subShown,stateRows,ownerRows,check,fieldErrors,missing,collect,w4People,w4CanSkip,w4OneSign,w4How,w4Exempt,w4SignNeeded,w4SignErrors,w4States,stNeedsReason,stExempt,stAsk,stAnswer,stDocs}}
+return {BY_ID,blank,cond,condShown,shown,subShown,stateRows,ownerRows,check,fieldErrors,missing,collect,w4People,w4CanSkip,w4OneSign,w4How,w4Exempt,w4SignNeeded,w4SignErrors,w4Field,w4States,w4MtDay,w4AskYear,w4PayDay,w4PickYear,w4Year,w4Cfg,w4Nra,stRow,stNeedsReason,stExempt,stAsk,stAnswer,stDocs}}
 
 const {BY_ID,blank,cond,condShown,shown,subShown,stateRows,ownerRows,check,fieldErrors,missing,collect}=makeLogic(CFG,S,FILES);
 
@@ -451,7 +479,8 @@ async function getChallenge(){const r=await fetch(API+"/api/c",{cache:"no-store"
 getChallenge().catch(()=>{});
 $("#fill").addEventListener("click",async()=>{if(!SAMPLES){const r=await fetch(API+"/api/samples/"+encodeURIComponent(CFG.key));if(r.ok){const m=await r.json();for(const k in m){if(BY_ID[k])BY_ID[k].s=m[k]}SAMPLES=true}}fillSample()});
 async function solve(c){const enc=new TextEncoder();for(let n=0;n<4e7;n++){const h=new Uint8Array(await crypto.subtle.digest("SHA-256",enc.encode(c.token+":"+n)));let bits=c.bits,i=0;while(bits>=8&&h[i]===0){bits-=8;i++}if(bits<8&&(bits===0||(h[i]>>(8-bits))===0))return String(n)}throw new Error("solve")}
-const SEND_ERR={too_large:"Those files are too large to send together. Please send smaller copies.",bad_file:"One of the files is a type we cannot accept. Please send a PDF, Word, Excel, CSV or picture file.",check_answers:"Please check your answers and try again.",slow_down:"Please wait a minute and try again."};
+const LINK_BAD="This page only works from the private link we sent you, and part of that link is missing, damaged or too old. Please open it again from your email or text message. If it still does not work, ask us for a new one.";
+const SEND_ERR={bad_link:LINK_BAD,too_large:"Those files are too large to send together. Please send smaller copies.",bad_file:"One of the files is a type we cannot accept. Please send a PDF, Word, Excel, CSV or picture file.",check_answers:"Please check your answers and try again.",slow_down:"Please wait a minute and try again."};
 function sendMsg(text,isErr){let m=$("#sendmsg");if(!m){m=el("p",{id:"sendmsg",class:"sendmsg",role:"status"});$(".acts").after(m)}m.textContent=text;m.classList.toggle("err",!!isErr)}
 // David 2026-11-23: a progress page while it sends, then the thank you page. Faster: the spam check is worked out while the owner
 // reads the review step, so pressing the button only uploads.
@@ -485,6 +514,15 @@ function showThanks(j){try{localStorage.removeItem(KEY)}catch(e){}
  if(j.test)kids.push(el("p",{class:"note",id:"testnote",text:"Test mode. Nothing was saved. This is what would have been written."}),el("h3",{text:"Note"}),el("pre",{id:"testcrm",style:"white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px",text:j.test.note}),el("h3",{text:"Files"}),el("pre",{id:"testfiles",style:"white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px",text:j.test.files.join("\n")}));
  const nav=$("nav"),bar=$("#bar");if(nav)nav.style.display="none";if(bar)bar.style.display="none";$(".wrap").style.gridTemplateColumns="minmax(0,1fr)";
  $("#main").replaceChildren(el("div",{class:"done"},kids));window.scrollTo(0,0)}
+// The finish page works only with its private link (2026-12-22). It is checked as the page opens, so nobody fills in a form that
+// cannot be sent. If the check itself cannot run, nothing is said and the form stays open.
+async function checkLink(){if(CFG.kind!=="finish")return;const t=(new URLSearchParams(location.search).get("t")||"").slice(0,1500);let ok=false;
+ const parts=["nav","#bar","#main"].map(q=>$(q)).filter(Boolean);
+ const show=()=>{if($("#badlink"))return;parts.forEach(x=>x.style.display="none");$(".wrap").prepend(el("div",{id:"badlink",class:"badlink",role:"alert"},el("h2",{text:"This link is not complete"}),el("p",{text:LINK_BAD})))};
+ if(!t)show();
+ else{try{const r=await fetch(API+"/api/link-check",{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify({key:CFG.key,t})});if(!r.ok)return;ok=!!(await r.json()).ok}catch(e){return}if(ok)return;show()}
+ try{if(!CH)await getChallenge()}catch(e){}
+ if(CH&&CH.test)parts.forEach(x=>x.style.display="")}
 
 function toolCard(){const T=CFG.tool;if(!T)return null;const href=fillLink(T.url);
  return el("div",{class:"toolcard",id:"toolcard"},el("p",{class:"k",text:T.kicker}),el("h3",{text:T.title}),el("p",{text:T.text}),el("a",{class:"btn",id:"toollink",href,target:"_blank",rel:"noopener noreferrer",text:T.button}))}
@@ -492,7 +530,15 @@ function labelOf(id){const f=BY_ID[id];return f?f.label:id.replace(/_/g," ")}
 const KEY="intake-draft-"+CFG.key;
 function saveLocal(){try{const o={};for(const k in S){const f=BY_ID[k];if(f&&f.route==="secure")continue;o[k]=S[k]}localStorage.setItem(KEY,JSON.stringify(o))}catch(e){}}
 function loadLocal(){try{const o=JSON.parse(localStorage.getItem(KEY)||"null");if(o)Object.assign(S,o)}catch(e){}}
-function fillSample(){CFG.steps.forEach(s=>s.fields.forEach(f=>{if(f.s!==undefined){if(f.type==="file"){FILES[f.id]=f.s.map(n=>new File([/\.pdf$/i.test(n)?"%PDF-1.4 sample":"sample"],n,{type:/\.pdf$/i.test(n)?"application/pdf":""}))}else S[f.id]=JSON.parse(JSON.stringify(f.s))}}));
+// Sample files for the test button are real, small files (a picture or a one page PDF that says SAMPLE), because the app opens each
+// file's first bytes and refuses anything else.
+function sampleFile(name){const png=/\.png$/i.test(name);
+ if(/\.pdf$/i.test(name)){const o=["<</Type/Catalog/Pages 2 0 R>>","<</Type/Pages/Kids[3 0 R]/Count 1>>","<</Type/Page/Parent 2 0 R/MediaBox[0 0 400 250]/Contents 4 0 R/Resources<</Font<</F 5 0 R>>>>>>","<</Length 46>>\nstream\nBT /F 40 Tf 100 110 Td (SAMPLE) Tj ET          \nendstream","<</Type/Font/Subtype/Type1/BaseFont/Helvetica>>"];
+  let s="%PDF-1.4\n";const at=o.map((x,i)=>{const p=s.length;s+=(i+1)+" 0 obj\n"+x+"\nendobj\n";return p}),x=s.length;
+  s+="xref\n0 6\n0000000000 65535 f \n"+at.map(p=>String(p).padStart(10,"0")+" 00000 n \n").join("")+"trailer\n<</Size 6/Root 1 0 R>>\nstartxref\n"+x+"\n%%EOF\n";return new File([s],name,{type:"application/pdf"})}
+ const c=document.createElement("canvas");c.width=640;c.height=400;const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,640,400);x.strokeStyle="#444";x.lineWidth=6;x.strokeRect(12,12,616,376);x.fillStyle="#444";x.font="bold 72px sans-serif";x.fillText("SAMPLE",160,225);
+ const t=png?"image/png":"image/jpeg",b=atob(c.toDataURL(t).split(",")[1]);return new File([Uint8Array.from(b,z=>z.charCodeAt(0))],name,{type:t})}
+function fillSample(){CFG.steps.forEach(s=>s.fields.forEach(f=>{if(f.s!==undefined){if(f.type==="file"){FILES[f.id]=f.s.map(sampleFile)}else S[f.id]=JSON.parse(JSON.stringify(f.s))}}));
  CFG.steps.forEach(s=>s.fields.forEach(f=>{if(f.type!=="per_state"&&f.type!=="per_owner")return;const keys=f.type==="per_state"?stateRows():ownerRows().map(o=>o.key);S[f.id]={};keys.forEach((k,n)=>{const r=S[f.id][k]={};f.sub.forEach(sf=>{r[sf.id]=sf.type==="select"?sf.opts[0]:sf.type==="date"?"1980-01-0"+(n+1):sf.type==="ssn"?"000-00-000"+(n+1):sf.type==="secret"?"sample-secret":sf.type==="rate"?"2.7":"SAMPLE-"+k})})}));
  CFG.ticks.forEach(t=>S[t.id]=true);S.sign_name="Pat Sample";S.sign_title="Managing Member";
  const c=document.createElement("canvas");c.width=1040;c.height=260;const x=c.getContext("2d");x.lineWidth=4;x.beginPath();x.moveTo(60,170);x.bezierCurveTo(180,40,240,240,360,120);x.bezierCurveTo(440,60,500,210,640,110);x.stroke();SIGIMG=c.toDataURL();
@@ -503,7 +549,7 @@ $("#main").addEventListener("input",clearErr);$("#main").addEventListener("chang
 window.__t={go,S,FILES,CFG,get step(){return step}};
 // A pre-filled link: the data rides after the #, so it never reaches a web server. Plain fields only, never over a typed answer.
 function prefill(){try{const h=new URLSearchParams(location.hash.slice(1)).get("p");if(!h)return;const b=atob(h.replace(/-/g,"+").replace(/_/g,"/"));const o=JSON.parse(new TextDecoder().decode(Uint8Array.from(b,c=>c.charCodeAt(0))));const OK=["text","email","tel","fein","textarea","state","zip"];for(const k in o){const f=BY_ID[k],v=o[k];if(!f||f.route==="secure"||(S[k]!==undefined&&S[k]!==""))continue;if(f.type==="statesgrid"&&Array.isArray(v))S[k]=v.filter(x=>typeof x==="string"&&x.length<4).slice(0,60);else if(OK.includes(f.type)&&typeof v==="string"&&v.length<500)S[k]=v}history.replaceState(null,"",location.pathname+location.search)}catch(e){}}
-loadLocal();prefill();renderStep();
+loadLocal();prefill();renderStep();checkLink();
 </script>
 </body>
 </html>
