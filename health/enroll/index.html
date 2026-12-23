@@ -810,7 +810,7 @@ html[lang="es"] .es-only{display:block}
       </div>
     </fieldset>
 
-    <h2 class="doc-h" style="font-size:22px;margin-top:26px">Form W-4 (2026)</h2>
+    <h2 class="doc-h" style="font-size:22px;margin-top:26px">Form W-4 (2027)</h2>
     <fieldset data-group="fstatus" data-req>
       <legend>Step 1(c): Filing status</legend>
       <div class="choices">
@@ -1104,7 +1104,7 @@ window.HP = {
   storageKey: 'a1hp-progress-v5',
   excludedStates: ['CA','CO','NY','HI'],
   noIncomeTaxStates: ['AK','FL','NV','SD','TN','TX','WY','NH','WA'],
-  w4: { childCredit: 2200, otherDependent: 500, incomeLimitSingle: 200000, incomeLimitJoint: 400000 }
+  w4: { year: 2027, childCredit: 2300, otherDependent: 500, incomeLimitSingle: 200000, incomeLimitJoint: 400000 }
 };
 </script>
 <script>
@@ -3111,7 +3111,7 @@ window.HP_ES = {
       owner: {firstName: o1.firstName, middleName: o1.middleInitial, lastName: o1.lastName, email: o1.email, phone: o1.phone, dob: o1.dob, ssn: o1.ssn, homeSame: raw('owner.homeSame'), homeAddress: addr},
       payroll: {payCycle: pc, payCycleOther: raw('payroll.payCycleOther'), grossWages: +raw('payroll.grossWages') || 0, grossBasis: raw('payroll.grossBasis'), perCheck: gn.perCheck, annual: gn.annual, extraFederal: +raw('payroll.extraFederal') || 0, extraState: +raw('payroll.extraState') || 0, questions: raw('payroll.questions')},
       employee: {jobTitle: 'Owner', hireDate: start, payFrequency: PERIODS[pc] ? pc : '', compensationType: 'Salary', compensationClassification: 'Exempt', annualSalary: gn.annual, emergency: {name: raw('employee.emergency.name'), phone: digits(raw('employee.emergency.phone')), relationship: raw('employee.emergency.relationship')}},
-      w4: {formYear: 2026, filingStatus: raw('w4.filingStatus'), multipleJobs: !!raw('w4.multipleJobs'), childrenUnder17: kids, otherDependents: od, otherCredits: oc2, step3Total: kids * C.w4.childCredit + od * C.w4.otherDependent + oc2, otherIncome: +$('#otherIncome').value || 0, deductions: +$('#deductions').value || 0, extraWithholding: +raw('payroll.extraFederal') || 0, exempt: !!raw('w4.exempt'), signedName: raw('w4.signedName'), perjuryAttested: !!raw('w4.perjury'), signedAt: raw('w4.signedName') ? nowIso() : ''},
+      w4: {formYear: C.w4.year, filingStatus: raw('w4.filingStatus'), multipleJobs: !!raw('w4.multipleJobs'), childrenUnder17: kids, otherDependents: od, otherCredits: oc2, step3Total: kids * C.w4.childCredit + od * C.w4.otherDependent + oc2, otherIncome: +$('#otherIncome').value || 0, deductions: +$('#deductions').value || 0, extraWithholding: +raw('payroll.extraFederal') || 0, exempt: !!raw('w4.exempt'), signedName: raw('w4.signedName'), perjuryAttested: !!raw('w4.perjury'), signedAt: raw('w4.signedName') ? nowIso() : ''},
       stateW4: {state: st, noIncomeTax: noTax, filingStatus: noTax ? '' : raw('stateW4.filingStatus'), allowances: noTax ? 0 : (+$('#stAllow').value || 0), additional: noTax ? 0 : (+raw('payroll.extraState') || 0)},
       i9: {formEdition: 'current', lastName: o1.lastName, firstName: o1.firstName, middleInitial: o1.middleInitial, otherLastNames: raw('i9.otherLastNames'), address: addr, dob: o1.dob, ssn: o1.ssn, email: o1.email, phone: o1.phone,
         status: raw('i9.status'), uscisNumber: val('i9.uscisNumber'), workAuthExpires: val('i9.workAuthExpires'), docType: val('i9.docType'), docNumber: val('i9.docNumber'), passportCountry: val('i9.passportCountry'),
