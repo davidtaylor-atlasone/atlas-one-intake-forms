@@ -110,6 +110,14 @@ textarea{min-height:76px;resize:vertical;line-height:1.5}
       <div><label>Website</label><input name="company_website" placeholder="yourcompany.com"></div>
     </div>
 
+    <div class="g2">
+      <div><label>City <span class="req">*</span></label><input name="company_city" autocomplete="address-level2"></div>
+      <div><label>State <span class="req">*</span></label><select name="company_state"><option value="">Pick your state</option><option>Alabama</option><option>Alaska</option><option>Arizona</option><option>Arkansas</option><option>California</option><option>Colorado</option><option>Connecticut</option><option>Delaware</option><option>District of Columbia</option><option>Florida</option><option>Georgia</option><option>Hawaii</option><option>Idaho</option><option>Illinois</option><option>Indiana</option><option>Iowa</option><option>Kansas</option><option>Kentucky</option><option>Louisiana</option><option>Maine</option><option>Maryland</option><option>Massachusetts</option><option>Michigan</option><option>Minnesota</option><option>Mississippi</option><option>Missouri</option><option>Montana</option><option>Nebraska</option><option>Nevada</option><option>New Hampshire</option><option>New Jersey</option><option>New Mexico</option><option>New York</option><option>North Carolina</option><option>North Dakota</option><option>Ohio</option><option>Oklahoma</option><option>Oregon</option><option>Pennsylvania</option><option>Rhode Island</option><option>South Carolina</option><option>South Dakota</option><option>Tennessee</option><option>Texas</option><option>Utah</option><option>Vermont</option><option>Virginia</option><option>Washington</option><option>West Virginia</option><option>Wisconsin</option><option>Wyoming</option></select></div>
+    </div>
+
+    <label>What does your company offer <span class="req">*</span></label>
+    <textarea name="company_services" placeholder="A short list, one thing on each line, for example:&#10;Home insurance&#10;Auto insurance&#10;Claims help"></textarea>
+
     <label>Short tagline under your name in a signature</label>
     <input name="company_tagline" placeholder="optional, for example: One Call Solves Everything">
 
@@ -319,7 +327,7 @@ function a1Fail(box,payload){
   var a=box.querySelector("a.a1mail");
   if(a)a.href="mailto:"+A1_MAIL+"?subject="+encodeURIComponent("My results: "+(payload.atlas_tool||"Atlas One"))+"&body="+encodeURIComponent(body.slice(0,1800));
 }
-var FORM_VERSION="2026-09-14";
+var FORM_VERSION="2026-12-22";
 var PRICE={Essentials:249,Professional:499,extra:75,included:{Essentials:1,Professional:3},setup:{Standard:750,Complex:999}};
 
 /* ---------- hour pickers ------------------------------------------------ */
@@ -435,7 +443,8 @@ function collect(){
     form:"atlas-one-email-assistant-setup-intake",
     version:FORM_VERSION,
     submitted_at:new Date().toISOString(),
-    company:{name:val('company_name'), website:val('company_website'), tagline:val('company_tagline')},
+    company:{name:val('company_name'), website:val('company_website'), tagline:val('company_tagline'),
+             city:val('company_city'), state:val('company_state'), services:lines(val('company_services'))},
     approver:{name:val('approver_name'), email:val('approver_email'), mobile:val('approver_mobile')},
     it_contact:{name:val('it_name'), email:val('it_email')},
     platform:{microsoft365_confirmed:checked('m365_confirmed'), google_workspace_supported:false, email_domain:val('email_domain')},
@@ -464,6 +473,8 @@ function summary(o){
   }).join("\n");
   return "AI EMAIL ASSISTANT SETUP: "+o.company.name+"\n"
    +"Website: "+(o.company.website||"none given")+"   Tagline: "+(o.company.tagline||"none")+"\n"
+   +"Location: "+o.company.city+", "+o.company.state+"\n"
+   +"Offers: "+(o.company.services.join(", ")||"not given")+"\n"
    +"Approver: "+o.approver.name+" | "+o.approver.email+" | "+o.approver.mobile+"\n"
    +"IT contact: "+o.it_contact.name+" | "+o.it_contact.email+"\n"
    +"Microsoft 365 confirmed: "+(o.platform.microsoft365_confirmed?"YES":"NO")+"   Domain: "+o.platform.email_domain+"\n"
@@ -505,6 +516,8 @@ document.getElementById('savecopy2').onclick=saveCopy;
 function problems(o){
   var p=[];
   if(!o.company.name) p.push("your company name");
+  if(!o.company.city||!o.company.state) p.push("your city and state");
+  if(!o.company.services.length) p.push("what your company offers");
   if(!o.approver.name||!o.approver.email) p.push("the name and email of the person who approves drafts");
   if(!o.it_contact.name||!o.it_contact.email) p.push("the name and email of whoever looks after your email");
   if(!o.platform.microsoft365_confirmed) p.push("the Microsoft 365 confirmation in step 2, which we cannot proceed without");
