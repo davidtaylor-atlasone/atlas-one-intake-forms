@@ -121,6 +121,7 @@ input::placeholder{color:var(--navy-50)}
 .errmsg{display:none;font-size:13px;font-weight:700;margin-top:6px}
 .errmsg::before{content:"\25B2  "}
 .err .errmsg{display:block}
+.err .errbig,.err.big .errmsg{display:none}.err.big .errbig{display:block}
 .hint{font-size:13px;color:var(--navy-70);margin-top:6px}
 .choices{display:grid;gap:10px}
 .choices.two{grid-template-columns:1fr 1fr}
@@ -595,7 +596,7 @@ html[lang="es"] .es-only{display:block}
     <div id="ownerBlocks"></div>
     <div class="notice soft" id="pctNote" hidden role="status"><p id="pctText"></p></div>
     <div class="row">
-      <div class="c6"><label class="f" for="w2">Number of W-2 employees <span class="opt">(count yourself, and your spouse if they are on payroll)</span></label><input type="number" id="w2" name="company.w2Employees" min="0" max="999" inputmode="numeric" data-req data-v="int"><div class="errmsg">Enter a number. Enter 1 if it is just you, or 2 for you and your spouse.</div></div>
+      <div class="c6"><label class="f" for="w2">Number of W-2 employees <span class="opt">(count yourself, and your spouse if they are on payroll)</span></label><input type="text" id="w2" name="company.w2Employees" autocomplete="off" inputmode="numeric" data-req data-v="int"><div class="errmsg">Enter a number. Enter 1 if it is just you, or 2 for you and your spouse.</div></div>
     </div>
     <div class="notice" id="ineligibleW2" hidden role="alert"><h3>Your business fits a group plan</h3><p>This program is built for owners on payroll: you, and your spouse if they work in the business. With other employees, a group plan usually costs less per person. Book a call and we will build it with you.</p><p><a class="btn ghost" data-book href="#">Book a call</a></p></div>
     <div class="notice" id="ineligibleAge" hidden role="alert"><h3>Ages 18 to 65</h3><p>The program covers owners from 18 to 65 on the start date. Book a call and we will find the right fit.</p><p><a class="btn ghost" data-book href="#">Book a call</a></p></div>
@@ -656,7 +657,7 @@ html[lang="es"] .es-only{display:block}
     <fieldset>
       <legend>Your owner wages for the year</legend>
       <div class="row">
-        <div class="c6"><label class="f" for="gross">Gross wages <span class="opt">($)</span></label><input type="number" id="gross" name="payroll.grossWages" min="0" step="0.01" inputmode="decimal" data-req data-v="money"><div class="errmsg">Enter an amount. Not sure? Enter your best guess and we confirm it with you.</div></div>
+        <div class="c6"><label class="f" for="gross">Gross wages <span class="opt">($)</span></label><input type="text" id="gross" name="payroll.grossWages" autocomplete="off" inputmode="decimal" data-req data-v="money"><div class="errmsg">Enter an amount like 5000 or 5000.50, with no commas. Not sure? Enter your best guess and we confirm it with you.</div></div>
         <div class="c6"><label class="f" for="grossBasis">That amount is</label><select id="grossBasis" name="payroll.grossBasis" data-req><option value="per_year">For the whole year</option><option value="per_check">For each monthly paycheck</option></select></div>
       </div>
       <div class="calc" id="grossCalc"><span>That is</span><span>$0.00 a year</span></div>
@@ -667,8 +668,8 @@ html[lang="es"] .es-only{display:block}
       <legend>Extra withholding <span class="opt small muted" style="font-weight:400">(optional)</span></legend>
       <p class="fs-note">Want more tax taken out of each paycheck? Enter the extra amount. Leave 0 if not.</p>
       <div class="row">
-        <div class="c6"><label class="f" for="xFed">Extra federal withholding <span class="opt">($ each pay period)</span></label><input type="number" id="xFed" name="payroll.extraFederal" min="0" step="1" value="0" inputmode="numeric" data-v="money"><div class="errmsg">Type the amount like 150 or 150.50.</div></div>
-        <div class="c6" id="xStateWrap"><label class="f" for="xState">Extra state withholding <span class="opt">($ each pay period)</span></label><input type="number" id="xState" name="payroll.extraState" min="0" step="1" value="0" inputmode="numeric" data-v="money"><div class="errmsg">Type the amount like 150 or 150.50.</div></div>
+        <div class="c6"><label class="f" for="xFed">Extra federal withholding <span class="opt">($ each pay period)</span></label><input type="text" id="xFed" name="payroll.extraFederal" value="0" autocomplete="off" inputmode="decimal" data-v="w4money"><div class="errmsg">Type the amount like 150 or 150.50, with no commas.</div><div class="errmsg errbig">That amount is over $9,999,999. Check it and type a smaller one.</div></div>
+        <div class="c6" id="xStateWrap"><label class="f" for="xState">Extra state withholding <span class="opt">($ each pay period)</span></label><input type="text" id="xState" name="payroll.extraState" value="0" autocomplete="off" inputmode="decimal" data-v="w4money"><div class="errmsg">Type the amount like 150 or 150.50, with no commas.</div><div class="errmsg errbig">That amount is over $9,999,999. Check it and type a smaller one.</div></div>
       </div>
     </fieldset>
     <fieldset data-group="ddMode" data-req>
@@ -833,7 +834,7 @@ html[lang="es"] .es-only{display:block}
       <div id="stFields">
         <div class="row">
           <div class="c6"><label class="f" for="stFiling">State filing status</label><select id="stFiling" name="stateW4.filingStatus" data-req><option value="">Choose</option><option value="same">Same as federal</option><option value="single">Single</option><option value="married">Married</option><option value="married_higher">Married, withhold at single rate</option><option value="hoh">Head of household</option></select><div class="errmsg">Choose one.</div></div>
-          <div class="c6"><label class="f" for="stAllow">Allowances or exemptions claimed</label><input type="number" id="stAllow" name="stateW4.allowances" min="0" max="30" value="0" inputmode="numeric"></div>
+          <div class="c6"><label class="f" for="stAllow">Allowances or exemptions claimed</label><input type="text" id="stAllow" name="stateW4.allowances" value="0" autocomplete="off" inputmode="numeric" data-v="w4count"><div class="errmsg">Type a whole number from 0 to 99.</div></div>
         </div>
         <p class="hint" id="stExtraLine"></p>
       </div>
@@ -862,21 +863,21 @@ html[lang="es"] .es-only{display:block}
 <fieldset><legend><span data-irs lang="en">Step 3: Credits</span></legend>
 <p data-irs lang="en">If your total income will be $200,000 or less ($400,000 or less if married filing jointly):</p>
 <p class="part" data-irs lang="en"><strong>(a)</strong> Multiply the number of qualifying children under age 17 by $2,300</p>
-<div class="amt"><label class="f" for="kids"><span class="w4-en">How many qualifying children under 17?</span><span class="w4-es" lang="es">¿Cuántos hijos calificados menores de 17 años?</span></label><input type="number" id="kids" name="w4.childrenUnder17" min="0" max="99" step="1" value="0" inputmode="numeric" data-v="w4count"><div class="errmsg"><span class="w4-en">Type a whole number from 0 to 99.</span><span class="w4-es" lang="es">Escriba un número entero de 0 a 99.</span></div></div>
+<div class="amt"><label class="f" for="kids"><span class="w4-en">How many qualifying children under 17?</span><span class="w4-es" lang="es">¿Cuántos hijos calificados menores de 17 años?</span></label><input type="text" id="kids" name="w4.childrenUnder17" value="0" inputmode="numeric" autocomplete="off" data-v="w4count"><div class="errmsg"><span class="w4-en">Type a whole number from 0 to 99.</span><span class="w4-es" lang="es">Escriba un número entero de 0 a 99.</span></div></div>
 <p class="part" data-irs lang="en"><strong>(b)</strong> Multiply the number of other dependents by $500</p>
-<div class="amt"><label class="f" for="otherDeps"><span class="w4-en">How many other dependents?</span><span class="w4-es" lang="es">¿Cuántos otros dependientes?</span></label><input type="number" id="otherDeps" name="w4.otherDependents" min="0" max="99" step="1" value="0" inputmode="numeric" data-v="w4count"><div class="errmsg"><span class="w4-en">Type a whole number from 0 to 99.</span><span class="w4-es" lang="es">Escriba un número entero de 0 a 99.</span></div></div>
+<div class="amt"><label class="f" for="otherDeps"><span class="w4-en">How many other dependents?</span><span class="w4-es" lang="es">¿Cuántos otros dependientes?</span></label><input type="text" id="otherDeps" name="w4.otherDependents" value="0" inputmode="numeric" autocomplete="off" data-v="w4count"><div class="errmsg"><span class="w4-en">Type a whole number from 0 to 99.</span><span class="w4-es" lang="es">Escriba un número entero de 0 a 99.</span></div></div>
 <p class="part" data-irs lang="en">If you do not expect to claim any other credits, add the amounts from Steps 3(a) and 3(b) and enter the total here. Otherwise, use the <a href="https://www.irs.gov/pub/irs-prior/fw4--2027.pdf#page=5" target="_blank" rel="noopener">Credits Worksheet on pages 5 and 6</a></p>
-<div class="amt"><label class="f" for="otherCredits"><span class="w4-en">Other credits for the year ($, optional)</span><span class="w4-es" lang="es">Otros créditos del año ($, opcional)</span></label><input type="number" id="otherCredits" name="w4.otherCredits" min="0" step="1" value="0" inputmode="decimal" data-v="w4money"><div class="errmsg"><span class="w4-en">Type the amount like 1500 or 1500.50: one dot at most, and no more than two digits after it.</span><span class="w4-es" lang="es">Escriba la cantidad así: 1500 o 1500.50. Use un solo punto y no más de dos dígitos después.</span></div></div>
+<div class="amt"><label class="f" for="otherCredits"><span class="w4-en">Other credits for the year ($, optional)</span><span class="w4-es" lang="es">Otros créditos del año ($, opcional)</span></label><input type="text" id="otherCredits" name="w4.otherCredits" value="0" inputmode="decimal" autocomplete="off" data-v="w4money"><div class="errmsg"><span class="w4-en">Type the amount like 1500 or 1500.50: no commas, one dot at most, and no more than two digits after it.</span><span class="w4-es" lang="es">Escriba la cantidad así: 1500 o 1500.50. Sin comas, con un solo punto y no más de dos dígitos después.</span></div><div class="errmsg errbig"><span class="w4-en">That amount is over $9,999,999. Check it and type a smaller one.</span><span class="w4-es" lang="es">Esa cantidad pasa de $9,999,999. Revísela y escriba una menor.</span></div></div>
 <div class="calc"><span><span class="w4-en">Step 3 total. We add it for you.</span><span class="w4-es" lang="es">Total del Paso 3. Nosotros lo sumamos.</span></span><span id="step3Total">$0</span></div><div style="height:12px"></div>
 <details><summary><span class="w4-en">Our help in plain words (not part of the IRS form)</span><span class="w4-es" lang="es">Nuestra ayuda en palabras sencillas (no es parte del formulario del IRS)</span></summary><p><span class="w4-en">Type how many children and other dependents you have and we do the math: $2,300 for each child under 17, $500 for each other dependent. You may also add other credits you expect this year, such as education credits, in dollars. Fill this in on the W-4 for one job only.</span><span class="w4-es" lang="es">Es para ingresos totales de $200,000 o menos ($400,000 o menos si está casado y declara en conjunto). Escriba cuántos hijos y otros dependientes tiene y nosotros hacemos la suma: $2,300 por cada hijo calificado menor de 17 años y $500 por cada otro dependiente. También puede agregar, en dólares, otros créditos que espera este año, como los de educación.</span></p></details>
 </fieldset>
 <fieldset><legend><span data-irs lang="en">Step 4: Other Adjustments</span></legend>
 <p class="part" data-irs lang="en"><strong>(a)</strong> <strong>Other income (not from jobs).</strong> If you want tax withheld for other income you expect this year that won’t have withholding, enter the total expected amount of other income here. This may include self-employment, interest, dividends, and retirement income</p>
-<div class="amt"><label class="f" for="otherIncome"><span class="w4-en">4(a) Other income ($ for the year)</span><span class="w4-es" lang="es">4(a) Otros ingresos ($ del año)</span></label><input type="number" id="otherIncome" name="w4.otherIncome" min="0" step="1" value="0" inputmode="decimal" data-v="w4money"><div class="errmsg"><span class="w4-en">Type the amount like 1500 or 1500.50: one dot at most, and no more than two digits after it.</span><span class="w4-es" lang="es">Escriba la cantidad así: 1500 o 1500.50. Use un solo punto y no más de dos dígitos después.</span></div></div>
+<div class="amt"><label class="f" for="otherIncome"><span class="w4-en">4(a) Other income ($ for the year)</span><span class="w4-es" lang="es">4(a) Otros ingresos ($ del año)</span></label><input type="text" id="otherIncome" name="w4.otherIncome" value="0" inputmode="decimal" autocomplete="off" data-v="w4money"><div class="errmsg"><span class="w4-en">Type the amount like 1500 or 1500.50: no commas, one dot at most, and no more than two digits after it.</span><span class="w4-es" lang="es">Escriba la cantidad así: 1500 o 1500.50. Sin comas, con un solo punto y no más de dos dígitos después.</span></div><div class="errmsg errbig"><span class="w4-en">That amount is over $9,999,999. Check it and type a smaller one.</span><span class="w4-es" lang="es">Esa cantidad pasa de $9,999,999. Revísela y escriba una menor.</span></div></div>
 <p class="part" data-irs lang="en"><strong>(b)</strong> <strong>Deductions.</strong> Use the <a href="https://www.irs.gov/pub/irs-prior/fw4--2027.pdf#page=7" target="_blank" rel="noopener">Deductions Worksheet on page 7</a> to determine the amount of deductions you may claim, which will reduce your withholding. (If you skip this line, your withholding will be based on the standard deduction.) Enter the result here</p>
-<div class="amt"><label class="f" for="deductions"><span class="w4-en">4(b) Deductions ($ from the worksheet)</span><span class="w4-es" lang="es">4(b) Deducciones ($ de la hoja de trabajo)</span></label><input type="number" id="deductions" name="w4.deductions" min="0" step="1" value="0" inputmode="decimal" data-v="w4money"><div class="errmsg"><span class="w4-en">Type the amount like 1500 or 1500.50: one dot at most, and no more than two digits after it.</span><span class="w4-es" lang="es">Escriba la cantidad así: 1500 o 1500.50. Use un solo punto y no más de dos dígitos después.</span></div></div>
+<div class="amt"><label class="f" for="deductions"><span class="w4-en">4(b) Deductions ($ from the worksheet)</span><span class="w4-es" lang="es">4(b) Deducciones ($ de la hoja de trabajo)</span></label><input type="text" id="deductions" name="w4.deductions" value="0" inputmode="decimal" autocomplete="off" data-v="w4money"><div class="errmsg"><span class="w4-en">Type the amount like 1500 or 1500.50: no commas, one dot at most, and no more than two digits after it.</span><span class="w4-es" lang="es">Escriba la cantidad así: 1500 o 1500.50. Sin comas, con un solo punto y no más de dos dígitos después.</span></div><div class="errmsg errbig"><span class="w4-en">That amount is over $9,999,999. Check it and type a smaller one.</span><span class="w4-es" lang="es">Esa cantidad pasa de $9,999,999. Revísela y escriba una menor.</span></div></div>
 <p class="part" data-irs lang="en"><strong>(c)</strong> <strong>Extra withholding.</strong> Enter any additional tax you want withheld each pay period</p>
-<div id="w4ExtraOwn" hidden><div class="amt"><label class="f" for="w4c"><span class="w4-en">4(c) Extra withholding ($ each paycheck)</span><span class="w4-es" lang="es">4(c) Retención adicional ($ de cada pago)</span></label><input type="number" id="w4c" name="w4.extraOwn" min="0" step="1" value="0" inputmode="decimal" data-v="w4money"><div class="errmsg"><span class="w4-en">Type the amount like 1500 or 1500.50: one dot at most, and no more than two digits after it.</span><span class="w4-es" lang="es">Escriba la cantidad así: 1500 o 1500.50. Use un solo punto y no más de dos dígitos después.</span></div></div></div><div id="w4ExtraCalc"><div class="calc"><span><span class="w4-en">4(c) Extra withholding each paycheck, from your payroll answers</span><span class="w4-es" lang="es">4(c) Retención adicional de cada pago, de sus respuestas de nómina</span></span><span id="w4Extra">$0.00</span></div><p style="margin-top:8px"><button type="button" class="btn ghost" style="min-height:44px;padding:8px 16px" data-goto="payroll"><span class="w4-en">Change the 4(c) amount</span><span class="w4-es" lang="es">Cambiar la cantidad de 4(c)</span></button></p></div>
+<div id="w4ExtraOwn" hidden><div class="amt"><label class="f" for="w4c"><span class="w4-en">4(c) Extra withholding ($ each paycheck)</span><span class="w4-es" lang="es">4(c) Retención adicional ($ de cada pago)</span></label><input type="text" id="w4c" name="w4.extraOwn" value="0" inputmode="decimal" autocomplete="off" data-v="w4money"><div class="errmsg"><span class="w4-en">Type the amount like 1500 or 1500.50: no commas, one dot at most, and no more than two digits after it.</span><span class="w4-es" lang="es">Escriba la cantidad así: 1500 o 1500.50. Sin comas, con un solo punto y no más de dos dígitos después.</span></div><div class="errmsg errbig"><span class="w4-en">That amount is over $9,999,999. Check it and type a smaller one.</span><span class="w4-es" lang="es">Esa cantidad pasa de $9,999,999. Revísela y escriba una menor.</span></div></div></div><div id="w4ExtraCalc"><div class="calc"><span><span class="w4-en">4(c) Extra withholding each paycheck, from your payroll answers</span><span class="w4-es" lang="es">4(c) Retención adicional de cada pago, de sus respuestas de nómina</span></span><span id="w4Extra">$0.00</span></div><p style="margin-top:8px"><button type="button" class="btn ghost" style="min-height:44px;padding:8px 16px" data-goto="payroll"><span class="w4-en">Change the 4(c) amount</span><span class="w4-es" lang="es">Cambiar la cantidad de 4(c)</span></button></p></div>
 <details><summary><span class="w4-en">Our help in plain words (not part of the IRS form)</span><span class="w4-es" lang="es">Nuestra ayuda en palabras sencillas (no es parte del formulario del IRS)</span></summary><p><span class="w4-en">All three are optional. (a) Money you expect this year with no tax taken out, such as interest. (b) Only if you expect more than the standard deduction: the amount from the worksheet. (c) Extra dollars you want taken from each paycheck.</span><span class="w4-es" lang="es">Las tres partes son opcionales. (a) Dinero que espera recibir este año sin retención de impuestos, como intereses, dividendos o jubilación. (b) Solo si espera más que la deducción estándar: la cantidad de la hoja de trabajo. Si la deja en blanco, se usa la deducción estándar. (c) Dólares adicionales que quiere que se retengan de cada pago.</span></p></details>
 </fieldset>
 <fieldset><legend><span data-irs lang="en">Exempt from withholding</span></legend><p id="noExempt" hidden><b><span class="w4-en">A nonresident alien cannot claim exempt on Form W-4, so this box is closed.</span><span class="w4-es" lang="es">Un extranjero no residente no puede reclamar exención en el Formulario W-4, por eso esta casilla está cerrada.</span></b></p>
@@ -886,6 +887,7 @@ html[lang="es"] .es-only{display:block}
 </fieldset></div>
     <fieldset>
       <legend><span data-irs data-notranslate lang="en">Step 5: Sign Here</span></legend>
+      <div class="notice soft" id="w4Again" role="status" style="margin-bottom:14px" hidden><p>You changed your W-4 answers, so we cleared your check mark and name. Check your answers, then sign again.</p></div>
       <div data-group="perjury" data-req><label class="choice box"><input type="checkbox" name="w4.perjury" value="yes" data-nosave><span class="mark"></span><span><b data-irs data-notranslate lang="en">Under penalties of perjury, I declare that this certificate, to the best of my knowledge and belief, is true, correct, and complete.</b><span class="d w4-es" lang="es" data-notranslate>Bajo pena de perjurio, declaro haber examinado este certificado, y que, a mi leal saber y entender, es verídico, correcto y completo.</span></span></label>
       <div class="errmsg">Check the box to sign.</div></div>
       <div class="row" style="margin-top:12px"><div class="c8"><label class="f" for="w4Sig">Type your full legal name</label><input type="text" id="w4Sig" name="w4.signedName" data-req data-v="sigmatch" data-nosave><div class="errmsg">Type your name as entered for Owner 1.</div></div></div>
@@ -896,7 +898,7 @@ html[lang="es"] .es-only{display:block}
       <div class="c12"><label class="f" for="otherLast">Other last names used <span class="opt">(if any)</span></label><input type="text" id="otherLast" name="i9.otherLastNames"></div>
     </div>
     <fieldset data-group="i9Status" data-req>
-      <legend>I attest, under penalty of perjury, that I am (check one)</legend>
+      <legend>Your citizenship or immigration status (check one)</legend>
       <div class="choices">
         <label class="choice"><input type="radio" name="i9.status" value="citizen" data-sensitive><span class="mark"></span><span><b>A citizen of the United States</b></span></label>
         <label class="choice"><input type="radio" name="i9.status" value="national" data-sensitive><span class="mark"></span><span><b>A noncitizen national of the United States</b></span></label>
@@ -921,10 +923,12 @@ html[lang="es"] .es-only{display:block}
     <label class="choice box" style="margin-bottom:14px"><input type="checkbox" name="i9.preparer" value="yes"><span class="mark"></span><span><b>Someone helped me fill in this form (a preparer or translator)</b><span class="d">Our setup team sends you the short preparer form (Supplement A).</span></span></label>
     <div class="notice soft"><p><b>Section 2 is done by your employer.</b> Your employer or PEO completes Section 2 by looking at your ID document in person, or by the government's remote option if it uses E-Verify. The photo of your ID helps, but it does not replace that review.</p></div>
     <fieldset>
-      <legend>Sign Section 1</legend>
-      <div data-group="i9Attest" data-req><label class="choice box"><input type="checkbox" name="i9.attest" value="yes" data-nosave><span class="mark"></span><span><b>I am aware that federal law provides for imprisonment and/or fines for false statements, or the use of false documents, in connection with the completion of this form. I attest, under penalty of perjury, that this information, including my selection of the box attesting to my citizenship or immigration status, is true and correct.</b></span></label>
-      <div class="errmsg">Check the box to sign.</div></div>
-      <div class="row" style="margin-top:12px"><div class="c8"><label class="f" for="i9Sig">Type your full legal name</label><input type="text" id="i9Sig" name="i9.signedName" data-req data-v="sigmatch" data-nosave><div class="errmsg">Type your name as entered for Owner 1.</div></div></div>
+      <legend>Confirm Section 1</legend>
+      <p class="hint" style="margin:0 0 12px">This does not sign your Form I-9. You will sign the printed form by hand when your documents are checked.</p>
+      <div class="notice soft" id="i9Again" role="status" style="margin-bottom:14px" hidden><p>You changed your I-9 answers, so we cleared your check mark and name. Check your answers, then confirm again.</p></div>
+      <div data-group="i9Attest" data-req><label class="choice box"><input type="checkbox" name="i9.attest" value="yes" data-nosave><span class="mark"></span><span><b>I checked my answers for Form I-9, Section 1, and they are true and correct.</b></span></label>
+      <div class="errmsg">Check the box to confirm.</div></div>
+      <div class="row" style="margin-top:12px"><div class="c8"><label class="f" for="i9Sig">Type your full legal name to confirm</label><input type="text" id="i9Sig" name="i9.signedName" data-req data-v="sigmatch" data-nosave><div class="errmsg">Type your name as entered for Owner 1.</div></div></div>
     </fieldset>
     <fieldset>
       <legend>Emergency contact <span class="opt small muted" style="font-weight:400">(optional)</span></legend>
@@ -1502,7 +1506,9 @@ window.HP_ES = {
     ['Extra federal withholding', 'Retención federal adicional'],
     ['Extra state withholding', 'Retención estatal adicional'],
     ['($ each pay period)', '($ por periodo de pago)'],
-    ['Type the amount like 150 or 150.50.', 'Escriba la cantidad así: 150 o 150.50.'],
+    ['Type the amount like 150 or 150.50, with no commas.', 'Escriba la cantidad así: 150 o 150.50, sin comas.'],
+    ['That amount is over $9,999,999. Check it and type a smaller one.', 'Esa cantidad pasa de $9,999,999. Revísela y escriba una menor.'],
+    ['Type a whole number from 0 to 99.', 'Escriba un número entero de 0 a 99.'],
     ['What happens to the rest of your pay?', '¿Qué pasa con el resto de su pago?'],
     ['Direct deposit the remaining amount into my personal account', 'Depositar el resto directamente en mi cuenta personal'],
     ['Record only, as a net zero check', 'Solo registrar, como cheque neto cero'],
@@ -1690,10 +1696,11 @@ window.HP_ES = {
     ['Sign your W-4 (Step 5)', 'Firme su W-4 (paso 5)'],
     ['Under penalties of perjury, I declare that this certificate, to the best of my knowledge and belief, is true, correct, and complete.', 'Bajo pena de perjurio, declaro que este certificado, a mi leal saber y entender, es verdadero, correcto y completo.'],
     ['Check the box to sign.', 'Marque la casilla para firmar.'],
+    ['You changed your W-4 answers, so we cleared your check mark and name. Check your answers, then sign again.', 'Usted cambió sus respuestas del W-4, por eso borramos su marca y su nombre. Revise sus respuestas y firme de nuevo.'],
     ['Type your full legal name', 'Escriba su nombre legal completo'],
     ['Form I-9, Section 1', 'Formulario I-9, Sección 1'],
     ['Other last names used', 'Otros apellidos usados'],
-    ['I attest, under penalty of perjury, that I am (check one)', 'Certifico, bajo pena de perjurio, que soy (marque uno)'],
+    ['Your citizenship or immigration status (check one)', 'Su ciudadanía o situación migratoria (marque uno)'],
     ['A citizen of the United States', 'Ciudadano de los Estados Unidos'],
     ['A noncitizen national of the United States', 'Nacional no ciudadano de los Estados Unidos'],
     ['A lawful permanent resident', 'Residente permanente legal'],
@@ -1713,8 +1720,12 @@ window.HP_ES = {
     ['Our setup team sends you the short preparer form (Supplement A).', 'Nuestro equipo de configuración le envía el formulario corto del preparador (Suplemento A).'],
     ['Section 2 is done by your employer.', 'La Sección 2 la completa su empleador.'],
     ["Your employer or PEO completes Section 2 by looking at your ID document in person, or by the government's remote option if it uses E-Verify. The photo of your ID helps, but it does not replace that review.", 'Su empleador o PEO completa la Sección 2 revisando su documento de identidad en persona, o con la opción remota del gobierno si usa E-Verify. La foto de su identificación ayuda, pero no reemplaza esa revisión.'],
-    ['Sign Section 1', 'Firme la Sección 1'],
-    ['I am aware that federal law provides for imprisonment and/or fines for false statements, or the use of false documents, in connection with the completion of this form. I attest, under penalty of perjury, that this information, including my selection of the box attesting to my citizenship or immigration status, is true and correct.', 'Estoy consciente de que la ley federal establece prisión y/o multas por declaraciones falsas, o por el uso de documentos falsos, en relación con el llenado de este formulario. Certifico, bajo pena de perjurio, que esta información, incluida la casilla que marqué sobre mi ciudadanía o situación migratoria, es verdadera y correcta.'],
+    ['Confirm Section 1', 'Confirme la Sección 1'],
+    ['This does not sign your Form I-9. You will sign the printed form by hand when your documents are checked.', 'Esto no firma su Formulario I-9. Usted firmará a mano el formulario impreso cuando se revisen sus documentos.'],
+    ['You changed your I-9 answers, so we cleared your check mark and name. Check your answers, then confirm again.', 'Usted cambió sus respuestas del I-9, por eso borramos su marca y su nombre. Revise sus respuestas y confirme de nuevo.'],
+    ['Check the box to confirm.', 'Marque la casilla para confirmar.'],
+    ['Type your full legal name to confirm', 'Escriba su nombre legal completo para confirmar'],
+    ['I checked my answers for Form I-9, Section 1, and they are true and correct.', 'Revisé mis respuestas del Formulario I-9, Sección 1, y son verdaderas y correctas.'],
     ['Emergency contact', 'Contacto de emergencia'],
     ['Relationship', 'Parentesco'],
 
@@ -1900,7 +1911,7 @@ window.HP_ES = {
     ["The two work together. Your business pays your health premium through the monthly payroll. It is never taken out of your pay, and no Social Security, Medicare or federal unemployment tax applies to it. It shows on your W-2 as income, which you can usually deduct on your personal return. The net zero check is how we record your owner pay.", "Las dos cosas van juntas. Su negocio paga su prima de salud a través de la nómina mensual. Nunca se descuenta de su pago, y no se aplica el impuesto del Seguro Social, de Medicare ni el impuesto federal de desempleo. Aparece en su W-2 como ingreso, que por lo general puede deducir en su declaración personal. El cheque neto cero es como registramos su pago como dueño."],
     ["Set your wages for the year at least as high as your health premiums for the year, so you can deduct all of them on your personal return. Your tax professional confirms the amount.", "Fije su salario del año por lo menos igual a sus primas de salud del año, para que pueda deducirlas todas en su declaración personal. Su profesional de impuestos confirma la cantidad."],
     ["Your owner wages for the year", "Su salario de dueño para el año"],
-    ["Enter an amount. Not sure? Enter your best guess and we confirm it with you.", "Escriba una cantidad. ¿No está seguro? Escriba su mejor estimado y lo confirmamos con usted."],
+    ['Enter an amount like 5000 or 5000.50, with no commas. Not sure? Enter your best guess and we confirm it with you.', 'Escriba una cantidad como 5000 o 5000.50, sin comas. ¿No está seguro? Escriba su mejor estimado y lo confirmamos con usted.'],
     ["For each monthly paycheck", "Por cada cheque mensual"],
     ["S-Corp owners need a reasonable salary for the work they do. Leave your best guess and we confirm it with you before your first payroll.", "Los dueños de una S-Corp necesitan un salario razonable por el trabajo que hacen. Deje su mejor estimado y lo confirmamos con usted antes de su primera nómina."],
     ["Record it as a net zero check", "Registrarlo como cheque neto cero"],
@@ -2352,7 +2363,7 @@ window.HP_ES = {
         '<div class="row"><div class="c5"><label class="f" for="o' + i + 'First">First name</label><input type="text" id="o' + i + 'First" name="' + n + 'firstName"' + (i === 1 ? ' autocomplete="given-name"' : '') + ' data-req><div class="errmsg">Enter a first name.</div></div>' +
         '<div class="c2"><label class="f" for="o' + i + 'Mi">Middle initial <span class="opt">(optional)</span></label><input type="text" id="o' + i + 'Mi" name="' + n + 'middleInitial" maxlength="1"></div>' +
         '<div class="c5"><label class="f" for="o' + i + 'Last">Last name</label><input type="text" id="o' + i + 'Last" name="' + n + 'lastName"' + (i === 1 ? ' autocomplete="family-name"' : '') + ' data-req><div class="errmsg">Enter a last name.</div></div></div>' +
-        '<div class="row"><div class="c4"><label class="f" for="o' + i + 'Pct">% ownership</label><input type="number" id="o' + i + 'Pct" name="' + n + 'ownershipPct" min="1" max="100" step="0.01" inputmode="decimal" data-req data-v="pct"' + (i === 1 ? ' value="100"' : '') + '><div class="errmsg">Enter a percent from 1 to 100.</div></div>' +
+        '<div class="row"><div class="c4"><label class="f" for="o' + i + 'Pct">% ownership</label><input type="text" id="o' + i + 'Pct" name="' + n + 'ownershipPct" autocomplete="off" inputmode="decimal" data-req data-v="pct"' + (i === 1 ? ' value="100"' : '') + '><div class="errmsg">Enter a percent from 1 to 100.</div></div>' +
         '<div class="c4"><label class="f" for="o' + i + 'Phone">Phone</label><input type="tel" id="o' + i + 'Phone" name="' + n + 'phone" inputmode="tel" placeholder="(555) 555-5555"' + (i === 1 ? ' autocomplete="tel"' : '') + ' data-req data-v="phone"><div class="errmsg">Enter a 10 digit US phone number.</div></div>' +
         '<div class="c4"><label class="f" for="o' + i + 'Email">Email</label><input type="email" id="o' + i + 'Email" name="' + n + 'email"' + (i === 1 ? ' autocomplete="email"' : '') + ' data-req data-v="email"><div class="errmsg">Enter a valid email address.</div></div></div>' +
         '<div class="row"><div class="c6"><label class="f" for="o' + i + 'Dob">Date of birth</label><input type="date" id="o' + i + 'Dob" name="' + n + 'dob"' + (i === 1 ? ' autocomplete="bday"' : '') + ' data-req data-v="' + (i === 1 ? 'dob' : 'date') + '"><div class="errmsg">' + (i === 1 ? 'Enter your date of birth. The program covers ages 18 to 65.' : 'Enter a date of birth.') + '</div></div>' +
@@ -2567,6 +2578,7 @@ window.HP_ES = {
 
   /* ---------- validators ---------- */
   var INVALID_EIN = ['00','07','08','09','17','18','19','28','29','49','69','70','78','79','89','96','97'];
+  function tooBig(v){ return /^\d+(\.\d{1,2})?$/.test(v) && +v > 9999999; }
   var V = {
     email: function(v){ return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v); },
     phone: function(v){ var d = digits(v); if (d.length === 11 && d[0] === '1') d = d.slice(1); return d.length === 10 && /[2-9]/.test(d[0]); },
@@ -2578,7 +2590,7 @@ window.HP_ES = {
     /* SSN: 9 digits, never 000, 666 or 9xx in the area (except the 900 test range in the sandbox), never 00 or 0000. */
     /* Form W-4 numbers: refused when they cannot be read, never rounded or cut down. A closed box (exempt) is not checked. */
     w4count: function(v, el){ return el.disabled || /^\d{1,2}$/.test(v); },
-    w4money: function(v, el){ return el.disabled || (/^\d+(\.\d{1,2})?$/.test(v) && +v <= 9999999); },
+    w4money: function(v, el){ return el.disabled || (/^\d+(\.\d{1,2})?$/.test(v) && !tooBig(v)); },
     ssn: function(v){
       var d = digits(v); if (d.length !== 9) return false;
       var a = d.slice(0,3), g = d.slice(3,5), s = d.slice(5);
@@ -2594,7 +2606,7 @@ window.HP_ES = {
     acct: function(v){ var d = digits(v); return d.length >= 4 && d.length <= 17 && d === String(v).replace(/[\s-]/g,''); },
     money: function(v){ return v === '' || /^\d+(\.\d{1,2})?$/.test(v); },
     int: function(v){ return /^\d{1,3}$/.test(v); },
-    pct: function(v){ var n = +v; return n > 0 && n <= 100; },
+    pct: function(v){ var n = +v; return /^\d+(\.\d+)?$/.test(v) && n > 0 && n <= 100; },
     siglead: function(v){
       var nm = function(s){ return String(s).toLowerCase().replace(/[^a-z]/g, ''); };
       var f = nm(raw('lead.firstName')), l = nm(raw('lead.lastName')), s = nm(v);
@@ -2854,7 +2866,7 @@ window.HP_ES = {
     $('#homeBlock').hidden = raw('owner.homeSame') !== 'no';
     var nm = [raw('owners.0.firstName'), raw('owners.0.middleInitial'), raw('owners.0.lastName')].filter(Boolean).join(' ');
     $('#prefillBox').innerHTML = RESUME ? '<b>Your W-4 and I-9 use the details below.</b>' : '<b>From your owner answers</b> <button type="button" class="btn ghost" style="min-height:36px;padding:6px 14px;margin-left:8px" data-goto="owners">Edit</button><dl style="margin-top:8px"><dt>Name</dt><dd>' + esc(nm || 'Not given') + '</dd><dt>Date of birth</dt><dd>' + esc(raw('owners.0.dob') || 'Not given') + '</dd><dt>Social Security number</dt><dd>' + esc(mask(raw('owners.0.ssn')) || (ASSIST ? 'Added by the owner' : 'Not given')) + '</dd><dt>Email</dt><dd>' + esc(raw('owners.0.email') || 'Not given') + '</dd><dt>Phone</dt><dd>' + esc(raw('owners.0.phone') || 'Not given') + '</dd></dl>';
-    w4Rules();
+    w4Rules(); signedChecks();
     var s3 = w4Exempt() ? 0 : (+$('#kids').value || 0) * C.w4.childCredit + (+$('#otherDeps').value || 0) * C.w4.otherDependent + (+$('#otherCredits').value || 0);
     $('#step3Total').textContent = money0(s3);
     $('#w4Extra').textContent = money(w4Extra());
@@ -2925,6 +2937,24 @@ window.HP_ES = {
     // "Same as federal" has no meaning when the federal form has no filing status.
     var st = $('#stFiling'), same = $('option[value="same"]', st); same.disabled = same.hidden = off; if (off && st.value === 'same') st.value = '';
   }
+  /* A tick and typed name stand for the answers they were given with (2026-12-23). When one of those answers changes, both are
+     cleared, with a line that says why. Loading, resuming or prefilling never clears: the answers are noted when the tick or the
+     name first goes in, and only a later change counts. */
+  function numKey(v){ v = String(v || '').trim(); return v === '' ? '0' : isNaN(+v) ? v : String(+v); }
+  var SIGN_ON = {
+    w4: {tick: 'w4.perjury', name: '#w4Sig', note: '#w4Again', key: function(){
+      return [C.w4.year, raw('w4.nonresident'), raw('w4.exempt'), raw('w4.filingStatus'), raw('w4.multipleJobs')].concat(['#kids','#otherDeps','#otherCredits','#otherIncome','#deductions'].map(function(s){ return numKey($(s).value); }), numKey(w4HasPayroll() ? raw('payroll.extraFederal') : $('#w4c').value)).join('|'); }},
+    i9: {tick: 'i9.attest', name: '#i9Sig', note: '#i9Again', key: function(){
+      return ['#otherLast','#i9Alien','#i9Exp','#i9DocType','#i9DocNum','#i9Country'].map(function(s){ return $(s).value.trim(); }).concat(raw('i9.status')).join('|'); }}
+  };
+  function signedChecks(){
+    Object.keys(SIGN_ON).forEach(function(k){
+      var s = SIGN_ON[k], t = $('[name="' + s.tick + '"]'), n = $(s.name), on = t.checked || n.value.trim() !== '', now = s.key();
+      if (!on) { s.was = null; return; }
+      if (s.was == null) { s.was = now; $(s.note).hidden = true; return; }
+      if (s.was !== now) { t.checked = false; n.value = ''; s.was = null; $(s.note).hidden = false; }
+    });
+  }
   function validateStep(step){
     var ok = true, first = null;
     $$('[data-group][data-req]', step).filter(isLive).forEach(function(g){
@@ -2938,13 +2968,11 @@ window.HP_ES = {
       if (el.type === 'hidden') return;
       var v = el.value.trim(), rule = el.getAttribute('data-v'), good = true;
       if (el.hasAttribute('data-req') && v === '') good = false;
-      // A number box reads as empty when what is in it is not a number ("1.2.3").
-      else if (el.type === 'number' && !el.disabled && el.validity && el.validity.badInput) good = false;
       else if (rule && v !== '') {
         if (rule.indexOf('match:') === 0) good = v === document.getElementById(rule.slice(6)).value.trim();
         else good = V[rule] ? V[rule](v, el) : true;
       }
-      var w = el.parentElement; w.classList.toggle('err', !good);
+      var w = el.parentElement; w.classList.toggle('err', !good); w.classList.toggle('big', !good && rule === 'w4money' && tooBig(v));
       el.setAttribute('aria-invalid', String(!good));
       if (!good) { ok = false; first = first || w; }
     });
@@ -2954,7 +2982,8 @@ window.HP_ES = {
     return ok;
   }
   form.addEventListener('input', function(e){ var w = e.target.closest('.err'); if (w) w.classList.remove('err'); if (e.target.id !== 'regStatesInput') { save(); refresh(); } });
-  form.addEventListener('change', function(e){ var w = e.target.closest('.err'); if (w && e.target.type !== 'file') w.classList.remove('err'); save(); refresh(); });
+  // A typed box already cleared its message as it was typed in; its change event also fires when the check moves the focus away.
+  form.addEventListener('change', function(e){ var w = e.target.closest('.err'); if (w && !/^(file|text|email|tel|password|date|textarea)$/.test(e.target.type)) w.classList.remove('err'); save(); refresh(); });
   form.addEventListener('click', function(e){ var g = e.target.closest('[data-goto]'); if (g) { e.preventDefault(); var i = STEPS.indexOf(g.getAttribute('data-goto')); if (i >= 0) show(i); } });
 
   /* ---------- health answers: read only here, never stored on the device. Sent ONCE, only on a "yes", to the secure
