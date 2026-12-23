@@ -59,6 +59,7 @@ h1{font-family:'Horas','DM Sans',sans-serif;font-weight:500;font-size:clamp(38px
 .code{border:2px dashed var(--navy);padding:10px 16px;text-align:center;min-width:170px}
 .code span{display:block;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink2)}
 .code b{font-size:26px;letter-spacing:.06em}
+html.offer-over .offer-terms{display:none}
 main{padding:22px 0 40px}
 .frame{background:#fff;border:1px solid var(--soft);min-height:640px;position:relative}
 .frame iframe{width:100%;height:760px;border:0;display:block}
@@ -216,6 +217,17 @@ html:not(#a1x) [data-a1st~="h"]{height:auto!important;min-height:0!important}
     <div class="code"><span>Your conference code</span><b>WSA2026</b></div>
   </div>
 </section>
+<script>
+/* The booth offer (setup fees waived) was for sign ups by December 31, 2026 (David). From January 1, 2027, Mountain Time, the
+   offer box and its terms take themselves off the page, also on an iPad left open overnight. Everything else on the page stays. */
+(function(){
+  var box = document.querySelector("section.offer");
+  function over(){ return new Date().getTime() >= Date.UTC(2027, 0, 1, 7); }
+  function check(){ if (box && over()) { box.parentNode.removeChild(box); box = null; document.documentElement.classList.add("offer-over"); } }
+  check();
+  if (box) { setInterval(check, 60000); document.addEventListener("visibilitychange", check); }
+})();
+</script>
 
 <main class="wrap">
   <div id="online">
@@ -293,7 +305,7 @@ html:not(#a1x) [data-a1st~="h"]{height:auto!important;min-height:0!important}
 
 <footer class="wrap">
   Atlas One Solutions · One Call Solves Everything. · 380-CALL-A1S (380-225-5217) · Serving businesses in all 50 states.<br>
-  The offer applies to new accounts opened by Scottsdale conference attendees through December 31, 2026, one per practice. Credits apply to services and are not redeemable for cash.
+  <span class="offer-terms">The offer applies to new accounts opened by Scottsdale conference attendees through December 31, 2026, one per practice. Credits apply to services and are not redeemable for cash.</span>
   <span id="savedLink" style="display:none"> · <a href="#saved" id="openSaved" style="color:var(--navy)">Saved on this iPad (<span id="savedCount">0</span>)</a></span>
 </footer>
 
